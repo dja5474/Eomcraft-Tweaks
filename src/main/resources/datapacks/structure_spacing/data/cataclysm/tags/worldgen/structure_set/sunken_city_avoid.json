@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "block_factorys_bosses:kraken_ship",
+      "required": false
+    }
+  ]
+}

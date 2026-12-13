@@ -1,0 +1,84 @@
+{
+  "school": "spell_power:arcane",
+  "range": 0,
+  "tier": 0,
+  "active": {
+    "cast": {
+      "duration": 5,
+      "haste_affected": false,
+      "animation": {
+        "id": "spell_engine:one_handed_sky_charge"
+      },
+      "movement_speed": 0.3,
+      "start_sound": {
+        "id": "minecraft:block.respawn_anchor.charge"
+      },
+      "sound": {
+        "id": "spell_engine:generic_soul_casting"
+      },
+      "particles": [
+        {
+          "id": "minecraft:reverse_portal",
+          "appearance": {},
+          "batch": {
+            "count": 3,
+            "shape": "PIPE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.05,
+            "max_speed": 0.15,
+            "width_factor": 1.6
+          }
+        },
+        {
+          "id": "minecraft:soul_fire_flame",
+          "appearance": {},
+          "batch": {
+            "count": 0.6,
+            "shape": "CIRCLE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.02,
+            "max_speed": 0.06,
+            "pre_travel": 1.2
+          }
+        },
+        {
+          "id": "minecraft:smoke",
+          "appearance": {},
+          "batch": {
+            "count": 0.4,
+            "shape": "PIPE",
+            "anchor": "ENTITY",
+            "vertical_origin": 0.1,
+            "min_speed": 0.01,
+            "max_speed": 0.05,
+            "width_factor": 1.4
+          }
+        }
+      ]
+    }
+  },
+  "release": {
+    "animation": {
+      "id": "spell_engine:one_handed_area_release"
+    },
+    "sound": {
+      "id": "minecraft:entity.enderman.teleport"
+    }
+  },
+  "target": {
+    "type": "CASTER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "CUSTOM",
+        "custom": {
+          "intent": "HELPFUL",
+          "handler": "eomcraft_tweaks:boss_rush_enter"
+        }
+      }
+    }
+  ]
+}

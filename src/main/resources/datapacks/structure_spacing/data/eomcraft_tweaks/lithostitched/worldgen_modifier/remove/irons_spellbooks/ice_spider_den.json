@@ -1,0 +1,25 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "boslm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "irons_spellbooks"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "terramity"
+    }
+  ],
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_set": "irons_spellbooks:ice_spider_den",
+  "structures": [
+    "irons_spellbooks:ice_spider_den"
+  ]
+}

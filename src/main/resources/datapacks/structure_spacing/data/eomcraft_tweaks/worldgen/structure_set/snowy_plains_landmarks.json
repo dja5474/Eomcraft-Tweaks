@@ -1,0 +1,46 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "block_factorys_bosses"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    }
+  ],
+  "structures": [
+    {
+      "structure": "cataclysm:frosted_prison",
+      "weight": 1
+    },
+    {
+      "structure": "cataclysm:abandoned_spire",
+      "weight": 2
+    },
+    {
+      "structure": "cataclysm:abandoned_temple",
+      "weight": 2
+    },
+    {
+      "structure": "cataclysm:abandoned_village",
+      "weight": 2
+    },
+    {
+      "structure": "block_factorys_bosses:yeti_hideout",
+      "weight": 7
+    }
+  ],
+  "placement": {
+    "type": "eomcraft_tweaks:avoiding_random_spread",
+    "spacing": 21,
+    "separation": 12,
+    "salt": 1847200102,
+    "avoid": "#eomcraft_tweaks:snowy_plains_landmarks_avoid",
+    "avoid_chunks": 4
+  }
+}

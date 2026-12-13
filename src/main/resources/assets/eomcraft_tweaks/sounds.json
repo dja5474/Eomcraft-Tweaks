@@ -1,0 +1,17 @@
+{
+  "parry_success": {
+    "subtitle": "subtitles.eomcraft_tweaks.parry_success",
+    "sounds": [
+      "eomcraft_tweaks:parry1",
+      "eomcraft_tweaks:parry2",
+      "eomcraft_tweaks:parry3",
+      "eomcraft_tweaks:parry4"
+    ]
+  },
+  "parry_ready": {
+    "subtitle": "subtitles.eomcraft_tweaks.parry_ready",
+    "sounds": [
+      "eomcraft_tweaks:parry_ready"
+    ]
+  }
+}

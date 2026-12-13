@@ -1,0 +1,18 @@
+# gradle / build
+.gradle/
+build/
+out/
+bin/
+classes/
+run/
+run-data/
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store

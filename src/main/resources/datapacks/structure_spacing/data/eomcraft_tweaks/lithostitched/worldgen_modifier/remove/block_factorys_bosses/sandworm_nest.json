@@ -1,0 +1,21 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "block_factorys_bosses"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    }
+  ],
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_set": "block_factorys_bosses:sandworm_nest",
+  "structures": [
+    "block_factorys_bosses:sandworm_nest"
+  ]
+}

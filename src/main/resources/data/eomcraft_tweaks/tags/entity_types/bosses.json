@@ -1,0 +1,309 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#forge:bosses",
+      "required": false
+    },
+    "minecraft:wither",
+    "minecraft:ender_dragon",
+    "minecraft:elder_guardian",
+    "minecraft:warden",
+    {
+      "id": "armageddon_mod:arion_tyrant_of_the_emerald_wrath_soldat",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:arion_tyrantofthe_emerald_wrath_ravager",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:bringer_of_doom",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:bringer_of_doom_p_2",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:eldoraththe_ancient_builder",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:nyxaris_the_veil_of_oblivion",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:sanghor_lord_of_blood",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:sanghor_lord_of_bloodp_2",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_chaos",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_discord",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_discord_illusion",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_elvenite_paladin",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_famine",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_gobelin_lord",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:the_iron_colossus",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:vaedricthe_fallen_wanderer",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:zoranth_newborn_of_the_zenith",
+      "required": false
+    },
+    {
+      "id": "armageddon_mod:zoranththe_forgotten_one",
+      "required": false
+    },
+    {
+      "id": "bielgg_spells:broken_script",
+      "required": false
+    },
+    {
+      "id": "bielgg_spells:kaizo_knight",
+      "required": false
+    },
+    {
+      "id": "bielgg_spells:spamton_neo",
+      "required": false
+    },
+    {
+      "id": "block_factorys_bosses:infernal_dragon",
+      "required": false
+    },
+    {
+      "id": "block_factorys_bosses:kraken",
+      "required": false
+    },
+    {
+      "id": "block_factorys_bosses:sandworm",
+      "required": false
+    },
+    {
+      "id": "block_factorys_bosses:underworld_knight",
+      "required": false
+    },
+    {
+      "id": "block_factorys_bosses:yeti",
+      "required": false
+    },
+    {
+      "id": "born_in_chaos_v1:lord_pumpkinhead",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:gauntlet",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:lich",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:obsidilith",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:void_blossom",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ancient_remnant",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ender_guardian",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ignis",
+      "required": false
+    },
+    {
+      "id": "cataclysm:maledictus",
+      "required": false
+    },
+    {
+      "id": "cataclysm:netherite_monstrosity",
+      "required": false
+    },
+    {
+      "id": "cataclysm:scylla",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_harbinger",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_leviathan",
+      "required": false
+    },
+    {
+      "id": "darkdoppelganger:dark_doppelganger",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:corpse_warlock",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:immortal",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:nameless_guardian",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:realm_warden",
+      "required": false
+    },
+    {
+      "id": "eeeabsmobs:relic_annihilator",
+      "required": false
+    },
+    {
+      "id": "hadean_breathe:hadean_enforcer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:dead_king",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:fire_boss",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:ancient_guardian",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:cloud_golem",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:dune_sentinel",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:frostbitten_golem",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:lava_eater",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:overgrown_colossus",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:posessed_paladin",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:shulker_mimic",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:skeletosaurus",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:the_obliterator",
+      "required": false
+    },
+    {
+      "id": "legendary_monsters:withered_abomination",
+      "required": false
+    },
+    {
+      "id": "mowziesmobs:ferrous_wroughtnaut",
+      "required": false
+    },
+    {
+      "id": "mowziesmobs:frostmaw",
+      "required": false
+    },
+    {
+      "id": "mowziesmobs:sculptor",
+      "required": false
+    },
+    {
+      "id": "mowziesmobs:umvuthi",
+      "required": false
+    },
+    {
+      "id": "roaring:roaring_knight",
+      "required": false
+    },
+    {
+      "id": "terramity:enchanter_merlin",
+      "required": false
+    },
+    {
+      "id": "terramity:gob",
+      "required": false
+    },
+    {
+      "id": "terramity:gundalf",
+      "required": false
+    },
+    {
+      "id": "terramity:sorceress_circe",
+      "required": false
+    },
+    {
+      "id": "terramity:super_sniffer",
+      "required": false
+    },
+    {
+      "id": "terramity:trial_guardian",
+      "required": false
+    },
+    {
+      "id": "terramity:ultra_sniffer",
+      "required": false
+    },
+    {
+      "id": "terramity:virtue",
+      "required": false
+    },
+    {
+      "id": "traveloptics:nightwarden",
+      "required": false
+    },
+    {
+      "id": "traveloptics:zaevorath",
+      "required": false
+    }
+  ]
+}

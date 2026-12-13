@@ -1,0 +1,126 @@
+{
+  "frames": [
+    {
+      "id": "eomcraft_refine_common",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_common_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=common"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#B6B9B7",
+        "#7A7C7B",
+        "#4A4C4B"
+      ],
+      "dividerLineColor": "#B6B9B7",
+      "priority": 100
+    },
+    {
+      "id": "eomcraft_refine_uncommon",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_uncommon_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=uncommon"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#6FCB57",
+        "#3E8E35",
+        "#1E4A1E"
+      ],
+      "dividerLineColor": "#6FCB57",
+      "priority": 101
+    },
+    {
+      "id": "eomcraft_refine_rare",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_rare_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=rare"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#5A9FD0",
+        "#2F6C99",
+        "#163A55"
+      ],
+      "dividerLineColor": "#5A9FD0",
+      "priority": 102
+    },
+    {
+      "id": "eomcraft_refine_epic",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_epic_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=epic"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#9C48E6",
+        "#7F1FE0",
+        "#530BA7"
+      ],
+      "dividerLineColor": "#9C48E6",
+      "priority": 103
+    },
+    {
+      "id": "eomcraft_refine_legendary",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_legendary_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=legendary"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#ECC947",
+        "#D8AB18",
+        "#AA8313"
+      ],
+      "dividerLineColor": "#ECC947",
+      "priority": 104,
+      "specialEffect": "sunbeams"
+    },
+    {
+      "id": "eomcraft_refine_mythic",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_mythic_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=mythic"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#DC6C65",
+        "#BD332B",
+        "#8B2620"
+      ],
+      "dividerLineColor": "#DC6C65",
+      "priority": 105,
+      "specialEffect": "cinder"
+    },
+    {
+      "id": "eomcraft_refine_shadow",
+      "texture": "eomcraft_tweaks:textures/tooltip_frames/refine_shadow_frame.png",
+      "namespace": "*",
+      "nbt": [
+        "eomcraft_refine=shadow"
+      ],
+      "gradientType": "custom",
+      "borderType": "gradient",
+      "gradientColors": [
+        "#8A4EC4",
+        "#4C2284",
+        "#200A3C"
+      ],
+      "dividerLineColor": "#8A4EC4",
+      "priority": 106,
+      "specialEffect": "galaxy"
+    }
+  ]
+}

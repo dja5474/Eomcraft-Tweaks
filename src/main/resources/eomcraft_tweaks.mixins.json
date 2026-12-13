@@ -1,0 +1,47 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.eomcraft.tweaks.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "eomcraft_tweaks.refmap.json",
+  "mixins": [
+    "JoinMessageMixin",
+    "LeaveMessageMixin",
+    "LivingEntityAccessor",
+    "ItemCombinerMenuAccessor",
+    "ItemMixin",
+    "LevelSetBlockMixin",
+    "BossEffectMixin",
+    "PlayerAdvancementsMixin",
+    "ApothCritMixin",
+    "ArrowItemMixin",
+    "CrossbowItemMixin",
+    "PlayerProjectileMixin",
+    "ArchersAutoFireHookMixin",
+    "SpellCooldownsMixin",
+    "LivingEntityPullTimeMixin",
+    "WeaponCoreItemMixin",
+    "UnderworldKnightMixin",
+    "AttributeInstanceMixin",
+    "AbstractArrowHitMixin",
+    "ThrownTridentHitMixin",
+    "KaizoKnightDamageCapMixin",
+    "ZaevorathShieldMixin"
+  ],
+  "client": [
+    "EntityNameMixin",
+    "PlayerNameMixin",
+    "PhotonEffectMixin",
+    "GuiGraphicsMixin",
+    "MouseHandlerAccessor",
+    "GuiMixin",
+    "SpellHotbarCooldownMixin",
+    "TooManyBowsPullModelMixin",
+    "PunchyBowPullMixin",
+    "PunchyBowAnimationMixin",
+    "LocalPlayerDrawMovementMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

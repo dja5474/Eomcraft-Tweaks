@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "eomcraft_tweaks:item/stat_reset_scroll"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "simplyswords:item/template_claymore",
+  "textures": { "layer0": "eomcraft_tweaks:item/stone_claymore" }
+}

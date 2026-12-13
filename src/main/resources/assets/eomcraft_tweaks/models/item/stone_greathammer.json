@@ -1,0 +1,4 @@
+{
+  "parent": "simplyswords:item/template_reworked_greathammer",
+  "textures": { "texture": "eomcraft_tweaks:item/stone_greathammer" }
+}

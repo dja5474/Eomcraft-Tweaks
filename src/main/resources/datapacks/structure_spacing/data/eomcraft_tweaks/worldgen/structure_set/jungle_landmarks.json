@@ -1,0 +1,34 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "boslm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mvs"
+    }
+  ],
+  "structures": [
+    {
+      "structure": "boslm:overgrown_site",
+      "weight": 8
+    },
+    {
+      "structure": "mvs:jungle_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "eomcraft_tweaks:avoiding_random_spread",
+    "spacing": 33,
+    "separation": 18,
+    "salt": 1847200104,
+    "avoid": "#eomcraft_tweaks:jungle_landmarks_avoid",
+    "avoid_chunks": 4
+  }
+}

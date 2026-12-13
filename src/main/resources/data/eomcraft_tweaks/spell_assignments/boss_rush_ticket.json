@@ -1,0 +1,6 @@
+{
+  "spell_container": {
+    "access": "ANY",
+    "spell_ids": ["eomcraft_tweaks:boss_rush_gate"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "terramity"
+    }
+  ],
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_set": "terramity:overgrown_facility",
+  "structures": [
+    "terramity:overgrown_facility"
+  ]
+}

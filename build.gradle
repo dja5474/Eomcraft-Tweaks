@@ -1,0 +1,116 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // ForgeGradle + MixinGradle: remap refmaps for the dev environment
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {}
+
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+repositories {
+    // Dependency jars copied from the EOMCRAFT modpack (exact versions used in the pack)
+    flatDir { dir 'libs' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Required: parry animations
+    implementation fg.deobf('blank:playeranimator:1.0.2-rc1')
+
+    // Optional integrations (compile only; add the mod to run/mods or switch to implementation to test in dev)
+    compileOnly fg.deobf('blank:architectury:9.2.14')
+    compileOnly fg.deobf('blank:ftblibrary:2001.2.13')
+    compileOnly fg.deobf('blank:ftbteams:2001.3.2')
+    compileOnly fg.deobf('blank:ftbquests:2001.4.22')
+    compileOnly fg.deobf('blank:bettercombat:1.9.0')
+    compileOnly fg.deobf('blank:spellengine:1.10.10')
+    compileOnly fg.deobf('blank:spellpower:1.6.1')
+    compileOnly fg.deobf('blank:lethality:0.4.1')
+    compileOnly fg.deobf('blank:simplyswords:1.70.2')
+    compileOnly fg.deobf('blank:geckolib:4.8.4')
+    compileOnly fg.deobf('blank:block_factorys_bosses:2.1.2')
+    compileOnly fg.deobf('blank:hit_indicator:1.8.5')
+    compileOnly fg.deobf('blank:photon:1.1.17')
+    compileOnly fg.deobf('blank:gtbcsspelllib:3.0.0')
+    compileOnly fg.deobf('blank:fdlib:1.0.9')
+    compileOnly fg.deobf('blank:fdbosses:3.2')
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : "${mod_id}.mixins.json"
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// ---------------------------------------------------------------------------
+// One-time helper used to recover sources from the released jar:
+// remaps tools/original/*.jar (SRG names) to official (Mojang) names.
+//   ./gradlew remapOriginal  -> build/remapped/
+// ---------------------------------------------------------------------------
+configurations { originalJar }
+repositories { flatDir { dir 'tools/original' } }
+dependencies { originalJar fg.deobf('blank:eomcraft_tweaks:test3') }
+
+tasks.register('remapOriginal', Copy) {
+    from configurations.originalJar
+    into layout.buildDirectory.dir('remapped')
+}
+tasks.register('printCompileClasspath') {
+    doLast { configurations.compileClasspath.files.each { println it } }
+}

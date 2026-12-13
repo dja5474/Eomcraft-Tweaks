@@ -1,0 +1,15 @@
+{
+  "_comment": "Boss rush bosses, fought from the lowest level up (same level: in the order written here). \"level\" (optional): the boss's level in the boss rush - it spawns at that level - and its place in the order; without it the boss keeps its usual level (fixedLevels in eomcraft_tweaks-levels.toml), which also orders it. \"phases\": entities the boss turns into or leaves behind that still count as the same boss. Bosses from mods that are not installed are skipped.",
+  "bosses": [
+    {"entity": "bosses_of_mass_destruction:lich", "level": 120},
+    {"entity": "cataclysm:scylla", "level": 120},
+    {"entity": "terramity:gundalf", "level": 120},
+    {"entity": "terramity:ultra_sniffer", "level": 120},
+    {"entity": "cataclysm:maledictus", "level": 120},
+    {"entity": "irons_spellbooks:fire_boss", "level": 120},
+    {"entity": "bosses_of_mass_destruction:obsidilith", "level": 120},
+    {"entity": "cataclysm:ignis", "level": 120},
+    {"entity": "block_factorys_bosses:underworld_knight", "level": 120},
+    {"entity": "roaring:roaring_knight", "level": 120}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "bielgg_spells"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "irons_spellbooks"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    }
+  ],
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_set": "irons_spellbooks:pyromancer_tower",
+  "structures": [
+    "irons_spellbooks:pyromancer_tower"
+  ]
+}

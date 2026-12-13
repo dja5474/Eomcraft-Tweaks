@@ -1,0 +1,33 @@
+{
+  "common": [
+    {"ranged_damage": -10, "draw_speed": 0.5}
+  ],
+  "uncommon": [
+    {"ranged_damage": 5, "draw_speed": 0.2},
+    {"ranged_damage": -5, "draw_speed": -0.2}
+  ],
+  "rare": [
+    {"ranged_damage": 5},
+    {"draw_speed": -0.2}
+  ],
+  "epic": [
+    {"ranged_damage": 10},
+    {"draw_speed": -0.3},
+    {"ranged_damage": 5, "draw_speed": -0.2, "projectile_speed": 0.25}
+  ],
+  "legendary": [
+    {"ranged_damage": 25},
+    {"draw_speed": -0.4, "ranged_damage": 15},
+    {"ranged_damage": 15, "draw_speed": -0.2, "projectile_speed": 0.35}
+  ],
+  "mythic": [
+    {"ranged_damage": 35},
+    {"draw_speed": -0.4, "ranged_damage": 25},
+    {"ranged_damage": 25, "draw_speed": -0.3, "projectile_speed": 0.5}
+  ],
+  "shadow": [
+    {"ranged_damage": 60},
+    {"draw_speed": -0.5, "ranged_damage": 50},
+    {"ranged_damage": 40, "draw_speed": -0.5, "projectile_speed": 0.75}
+  ]
+}

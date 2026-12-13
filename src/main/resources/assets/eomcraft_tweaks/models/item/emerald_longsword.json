@@ -1,0 +1,4 @@
+{
+  "parent": "simplyswords:item/template_longsword",
+  "textures": { "layer0": "eomcraft_tweaks:item/emerald_longsword" }
+}

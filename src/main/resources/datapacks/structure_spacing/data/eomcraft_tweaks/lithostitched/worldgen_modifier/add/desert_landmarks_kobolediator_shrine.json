@@ -1,0 +1,28 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "block_factorys_bosses"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "integrated_cataclysm"
+    }
+  ],
+  "type": "lithostitched:add_structure_set_entries",
+  "structure_set": "eomcraft_tweaks:desert_landmarks",
+  "entries": [
+    {
+      "structure": "cataclysm:kobolediator_shrine",
+      "weight": 3
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "common": [
+    {"attack_damage": -10, "attack_speed": -10}
+  ],
+  "uncommon": [
+    {"attack_damage": 5, "attack_speed": -5},
+    {"attack_damage": -5, "attack_speed": 5}
+  ],
+  "rare": [
+    {"attack_damage": 5},
+    {"attack_speed": 5}
+  ],
+  "epic": [
+    {"attack_damage": 10},
+    {"attack_speed": 10},
+    {"attack_damage": 5, "attack_speed": 5}
+  ],
+  "legendary": [
+    {"attack_damage": 15},
+    {"attack_speed": 15, "attack_damage": 5},
+    {"attack_damage": 10, "attack_speed": 10}
+  ],
+  "mythic": [
+    {"attack_damage": 25},
+    {"attack_speed": 25, "attack_damage": 10},
+    {"attack_damage": 20, "attack_speed": 20}
+  ],
+  "shadow": [
+    {"attack_damage": 40},
+    {"attack_speed": 40, "attack_damage": 20},
+    {"attack_damage": 30, "attack_speed": 30}
+  ]
+}

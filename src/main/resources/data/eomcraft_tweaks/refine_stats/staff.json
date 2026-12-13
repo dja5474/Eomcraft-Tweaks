@@ -1,0 +1,36 @@
+{
+  "common": [
+    {"spell_power": -5, "mana_cost": 5}
+  ],
+  "uncommon": [
+    {"mana_cost": 5, "spell_power": -5},
+    {"mana_cost": -5, "spell_power": 5}
+  ],
+  "rare": [
+    {"spell_power": 10},
+    {"cooldown": 10}
+  ],
+  "epic": [
+    {"spell_power": 25},
+    {"cooldown": 15},
+    {"spell_power": 15, "mana_cost": -5},
+    {"cooldown": 10, "mana_cost": -5}
+  ],
+  "legendary": [
+    {"spell_power": 45},
+    {"cooldown": 25, "spell_power": 25},
+    {"mana_cost": -30},
+    {"spell_power": 20, "mana_cost": -15, "cooldown": 10}
+  ],
+  "mythic": [
+    {"spell_power": 60},
+    {"cooldown": 30, "spell_power": 35},
+    {"mana_cost": -40},
+    {"spell_power": 40, "mana_cost": -20, "cooldown": 15}
+  ],
+  "shadow": [
+    {"spell_power": 90},
+    {"cooldown": 35, "spell_power": 55},
+    {"spell_power": 60, "mana_cost": -30, "cooldown": 25}
+  ]
+}

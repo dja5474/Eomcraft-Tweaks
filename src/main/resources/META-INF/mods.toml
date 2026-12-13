@@ -1,0 +1,59 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="eomcraft_tweaks"
+version="1.0.0"
+displayName="Eomcraft-Tweaks"
+authors="dja547419"
+description='''Gameplay tweaks for EOMCRAFT: parrying (R, rebindable) with PlayerAnimator motions, and more.'''
+
+[[dependencies.eomcraft_tweaks]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.eomcraft_tweaks]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+# Parry motion is played through PlayerAnimator
+[[dependencies.eomcraft_tweaks]]
+    modId="playeranimator"
+    mandatory=true
+    versionRange="[1.0.2-rc1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[mixins]]
+    config="eomcraft_tweaks.mixins.json"
+
+# The party system runs on FTB Teams (optional: without it the party key just says FTB Teams is needed)
+[[dependencies.eomcraft_tweaks]]
+    modId="ftbteams"
+    mandatory=false
+    versionRange="[2001.3,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Simply Swords weapon implicits on the stone / emerald weapons (optional: without it they are plain swords)
+[[dependencies.eomcraft_tweaks]]
+    modId="simplyswords"
+    mandatory=false
+    versionRange="[1.70,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Titles are earned by completing FTB Quests quests (optional: without it there are no titles)
+[[dependencies.eomcraft_tweaks]]
+    modId="ftbquests"
+    mandatory=false
+    versionRange="[2001.4,)"
+    ordering="AFTER"
+    side="BOTH"

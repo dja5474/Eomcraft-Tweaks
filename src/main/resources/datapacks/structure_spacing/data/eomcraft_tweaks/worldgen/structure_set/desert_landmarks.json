@@ -1,0 +1,42 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "block_factorys_bosses"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    }
+  ],
+  "structures": [
+    {
+      "structure": "cataclysm:cursed_pyramid",
+      "weight": 1
+    },
+    {
+      "structure": "cataclysm:desert_site",
+      "weight": 4
+    },
+    {
+      "structure": "cataclysm:desert_occupied_village",
+      "weight": 4
+    },
+    {
+      "structure": "block_factorys_bosses:sandworm_nest",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "eomcraft_tweaks:avoiding_random_spread",
+    "spacing": 22,
+    "separation": 12,
+    "salt": 1847200101,
+    "avoid": "#eomcraft_tweaks:desert_landmarks_avoid",
+    "avoid_chunks": 4
+  }
+}

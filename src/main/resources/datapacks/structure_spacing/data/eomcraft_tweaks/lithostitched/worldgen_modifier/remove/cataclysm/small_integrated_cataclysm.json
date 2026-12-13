@@ -1,0 +1,25 @@
+{
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "block_factorys_bosses"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "lithostitched"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "integrated_cataclysm"
+    }
+  ],
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_set": "cataclysm:small_integrated_cataclysm",
+  "structures": [
+    "cataclysm:kobolediator_shrine"
+  ]
+}

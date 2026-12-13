@@ -1,0 +1,67 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/common.png",
+      "height": 11,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/uncommon.png",
+      "height": 11,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/rare.png",
+      "height": 11,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/epic.png",
+      "height": 11,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/legendary.png",
+      "height": 11,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/mythic.png",
+      "height": 12,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eomcraft_tweaks:font/grade_plates/shadow.png",
+      "height": 12,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}
