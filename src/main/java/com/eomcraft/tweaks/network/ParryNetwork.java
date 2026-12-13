@@ -9,8 +9,8 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ParryNetwork {
-   private static final String PROTOCOL = "27";
-   public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(EomcraftTweaks.id("main"), () -> "27", "27"::equals, "27"::equals);
+   private static final String PROTOCOL = "28";
+   public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(EomcraftTweaks.id("main"), () -> "28", "28"::equals, "28"::equals);
 
    public static void register() {
       int id = 0;
@@ -36,6 +36,8 @@ public final class ParryNetwork {
       CHANNEL.registerMessage(id++, BossRushPackets.Sync.class, BossRushPackets.Sync::encode, BossRushPackets.Sync::decode, BossRushPackets.Sync::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
       CHANNEL.registerMessage(id++, BowDamagePackets.Sync.class, BowDamagePackets.Sync::encode, BowDamagePackets.Sync::decode, BowDamagePackets.Sync::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
       CHANNEL.registerMessage(id++, RefinePackets.Sync.class, RefinePackets.Sync::encode, RefinePackets.Sync::decode, RefinePackets.Sync::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+      CHANNEL.registerMessage(id++, PetPackets.Action.class, PetPackets.Action::encode, PetPackets.Action::decode, PetPackets.Action::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+      CHANNEL.registerMessage(id++, PetPackets.Sync.class, PetPackets.Sync::encode, PetPackets.Sync::decode, PetPackets.Sync::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
    }
 
    public static void sendToServer(Object msg) {

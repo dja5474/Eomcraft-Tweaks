@@ -21,7 +21,9 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig.Type;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod("eomcraft_tweaks")
@@ -42,14 +44,14 @@ public class EomcraftTweaks {
       ParryMenus.MENUS.register(modBus);
       NaturalGrades.LOOT_MODIFIERS.register(modBus);
       AvoidingRandomSpread.PLACEMENTS.register(modBus);
-      modBus.addListener((e) -> {
+      modBus.addListener((ModConfigEvent e) -> {
          Refining.clearCache();
          RefineStats.clearCache();
          BossOrder.invalidate();
       });
       modBus.addListener(ParryItems::onCreativeTab);
       modBus.addListener(this::commonSetup);
-      modBus.addListener((e) -> BossDamageCaps.apply());
+      modBus.addListener((FMLLoadCompleteEvent e) -> BossDamageCaps.apply());
       modBus.addListener(SimplySwordsImplicits::onCommonSetup);
       PartyServer.registerEvents();
       SpellCritCompat.register();

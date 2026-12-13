@@ -33,6 +33,10 @@ public final class ClientSetup {
         "key.eomcraft_tweaks.party", KeyConflictContext.IN_GAME, Type.KEYSYM, 80, "key.categories.eomcraft_tweaks"
     );
 
+    public static final KeyMapping PETS_KEY = new KeyMapping(
+        "key.eomcraft_tweaks.pets", KeyConflictContext.IN_GAME, Type.KEYSYM, 75, "key.categories.eomcraft_tweaks"
+    );
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
@@ -48,6 +52,7 @@ public final class ClientSetup {
         event.register(PARRY_KEY);
         event.register(PARTY_KEY);
         event.register(ROLL_KEY);
+        event.register(PETS_KEY);
     }
 
     @SubscribeEvent

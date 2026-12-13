@@ -1,6 +1,7 @@
 package com.eomcraft.tweaks.client;
 
 import com.eomcraft.tweaks.client.party.ClientParty;
+import com.eomcraft.tweaks.client.pet.ClientPets;
 import com.eomcraft.tweaks.network.C2SParryPacket;
 import com.eomcraft.tweaks.network.ParryNetwork;
 import com.eomcraft.tweaks.network.S2CParryAnimPacket;
@@ -33,6 +34,12 @@ public final class ClientEvents {
                     }
                 }
 
+                while (ClientSetup.PETS_KEY.consumeClick()) {
+                    if (mc.screen == null) {
+                        ClientPets.open();
+                    }
+                }
+
                 while (ClientSetup.PARRY_KEY.consumeClick()) {
                     if (ClientParryState.isReady() && !player.isSpectator() && !player.isSleeping()) {
                         ClientParryState.predictParry();
@@ -54,6 +61,7 @@ public final class ClientEvents {
     public static void onLogout(LoggingOut event) {
         ClientParryState.reset();
         ParryScreenFlash.reset();
+        ClientPets.reset();
     }
 
     private ClientEvents() {
