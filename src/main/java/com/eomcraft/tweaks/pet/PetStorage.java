@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +30,8 @@ import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import cpw.mods.modlauncher.api.INameMappingService;
 
 /**
  * 소환수 보관함. 길들인 펫을 NBT로 플레이어 데이터(PlayerPersisted)에 보관하고,
@@ -45,6 +48,10 @@ public final class PetStorage {
 
     /** 플레이어 UUID → 현재 소환 중인 펫. */
     private static final Map<UUID, Active> ACTIVE = new HashMap<>();
+    /** Entity.getControllingPassenger, in whatever names the game runs with. */
+    private static final String CONTROL_METHOD = ObfuscationReflectionHelper.remapName(INameMappingService.Domain.METHOD, "m_6688_");
+    /** Per entity type: can a player ride and steer it without a saddle? */
+    private static final Map<EntityType<?>, Boolean> RIDE_WITHOUT_SADDLE = new ConcurrentHashMap<>();
 
     record Active(UUID entryId, UUID entityId) {
     }
@@ -99,11 +106,61 @@ public final class PetStorage {
         return entry;
     }
 
+    /**
+     * Whether a player can ride and steer this entity right now. Saddle mobs (horses, pigs, striders...) need their
+     * saddle; other mounts count when they let a player steer them without one: PlayerRideable, or a mod mount whose
+     * own class decides who controls it (overrides getControllingPassenger).
+     */
     public static boolean isRideable(Entity entity) {
         if (entity instanceof Saddleable saddleable && saddleable.isSaddleable()) {
             return saddleable.isSaddled();
         }
-        return entity instanceof PlayerRideable;
+        return entity instanceof PlayerRideable || steersItself(entity.getClass());
+    }
+
+    /** Ride button state for a stored pet: its saddle state when stored, or a type players steer without a saddle. */
+    static boolean isRideable(CompoundTag entry, ServerLevel level) {
+        if (entry.getBoolean("Rideable")) {
+            return true;
+        }
+        return EntityType.byString(entry.getString("Type"))
+            .map(type -> RIDE_WITHOUT_SADDLE.computeIfAbsent(type, t -> rideableWithoutSaddle(t, level)))
+            .orElse(false);
+    }
+
+    private static boolean rideableWithoutSaddle(EntityType<?> type, ServerLevel level) {
+        Entity probe;
+        try {
+            probe = type.create(level);
+        } catch (RuntimeException e) {
+            return false;
+        }
+        if (probe == null) {
+            return false;
+        }
+        boolean rideable = !(probe instanceof Saddleable saddleable && saddleable.isSaddleable())
+            && (probe instanceof PlayerRideable || steersItself(probe.getClass()));
+        probe.discard();
+        return rideable;
+    }
+
+    /**
+     * True when a mod class (below the vanilla classes) declares getControllingPassenger: the mount picks its own
+     * controller, which is how mod mounts that need no saddle let the rider steer. Vanilla mounts are left to the
+     * saddle check above.
+     */
+    private static boolean steersItself(Class<?> type) {
+        for (Class<?> c = type; c != null && c != Entity.class; c = c.getSuperclass()) {
+            if (c.getName().startsWith("net.minecraft.")) {
+                return false;
+            }
+            try {
+                c.getDeclaredMethod(CONTROL_METHOD);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return false;
     }
 
     public static boolean isSummon(Entity entity) {
@@ -215,7 +272,7 @@ public final class PetStorage {
         }
 
         CompoundTag entry = list.getCompound(index);
-        if (ride && !entry.getBoolean("Rideable")) {
+        if (ride && !isRideable(entry, player.serverLevel())) {
             message(player, Component.translatable("message.eomcraft_tweaks.pet.not_rideable"), ChatFormatting.RED);
             return;
         }
@@ -496,7 +553,7 @@ public final class PetStorage {
                 }
             }
             entries.add(new PetPackets.Entry(
-                entry.getUUID("Id"), entry.getString("Type"), name, entry.getBoolean("Rideable"),
+                entry.getUUID("Id"), entry.getString("Type"), name, isRideable(entry, player.serverLevel()),
                 entry.getFloat("Health"), entry.getFloat("MaxHealth"), data
             ));
         }
