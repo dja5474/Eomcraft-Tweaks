@@ -97,20 +97,3 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
-
-// ---------------------------------------------------------------------------
-// One-time helper used to recover sources from the released jar:
-// remaps tools/original/*.jar (SRG names) to official (Mojang) names.
-//   ./gradlew remapOriginal  -> build/remapped/
-// ---------------------------------------------------------------------------
-configurations { originalJar }
-repositories { flatDir { dir 'tools/original' } }
-dependencies { originalJar fg.deobf('blank:eomcraft_tweaks:test3') }
-
-tasks.register('remapOriginal', Copy) {
-    from configurations.originalJar
-    into layout.buildDirectory.dir('remapped')
-}
-tasks.register('printCompileClasspath') {
-    doLast { configurations.compileClasspath.files.each { println it } }
-}

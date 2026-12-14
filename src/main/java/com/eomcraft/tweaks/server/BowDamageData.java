@@ -90,10 +90,6 @@ public final class BowDamageData extends SimpleJsonResourceReloadListener {
         LOGGER.info("Bow damage: {} entries loaded", values.size());
     }
 
-    public static Map<String, Double> raw() {
-        return raw;
-    }
-
     /** Also used by the client when the server sends its table. */
     public static void set(Map<String, Double> values) {
         raw = Map.copyOf(values);

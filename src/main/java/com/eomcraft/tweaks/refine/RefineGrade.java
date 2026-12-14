@@ -1,6 +1,8 @@
 package com.eomcraft.tweaks.refine;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,14 +18,24 @@ public enum RefineGrade {
     SHADOW(6169520);
 
     public static final String TAG = "eomcraft_refine";
+    private static final Map<String, RefineGrade> BY_ID = new HashMap<>();
     public final int color;
+    private final String id;
+
+    static {
+        for (RefineGrade grade : values()) {
+            BY_ID.put(grade.id, grade);
+        }
+        BY_ID.put("unique", MYTHIC);
+    }
 
     RefineGrade(int color) {
         this.color = color;
+        this.id = this.name().toLowerCase(Locale.ROOT);
     }
 
     public String id() {
-        return this.name().toLowerCase(Locale.ROOT);
+        return this.id;
     }
 
     public Component displayName() {
@@ -33,22 +45,8 @@ public enum RefineGrade {
     @Nullable
     public static RefineGrade of(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains("eomcraft_refine")) {
-            String id = tag.getString("eomcraft_refine");
-            if (id.equals("unique")) {
-                id = "mythic";
-            }
-
-            for (RefineGrade grade : values()) {
-                if (grade.id().equals(id)) {
-                    return grade;
-                }
-            }
-
-            return null;
-        } else {
-            return null;
-        }
+        // 아이템 그림을 그릴 때마다 불리므로 문자열을 새로 만들지 않고 한 번에 찾는다.
+        return tag == null ? null : BY_ID.get(tag.getString(TAG));
     }
 
     public void apply(ItemStack stack, int variant) {

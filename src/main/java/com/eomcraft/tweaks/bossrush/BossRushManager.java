@@ -5,7 +5,6 @@ import com.eomcraft.tweaks.network.BossRushPackets;
 import com.eomcraft.tweaks.network.ParryNetwork;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -213,10 +212,6 @@ public final class BossRushManager {
 
     public static boolean isArena(Level level) {
         return level.dimension() == BossRush.ARENA;
-    }
-
-    static List<BossRushSession> sessions() {
-        return List.copyOf(SESSIONS.values());
     }
 
     private BossRushManager() {

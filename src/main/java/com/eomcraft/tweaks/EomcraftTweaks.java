@@ -14,7 +14,6 @@ import com.eomcraft.tweaks.refine.RefineStats;
 import com.eomcraft.tweaks.refine.Refining;
 import com.eomcraft.tweaks.server.RegisteredHealth;
 import com.eomcraft.tweaks.title.TitleServer;
-import com.eomcraft.tweaks.worldgen.AvoidingRandomSpread;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -43,7 +42,6 @@ public class EomcraftTweaks {
       ParryItems.TABS.register(modBus);
       ParryMenus.MENUS.register(modBus);
       NaturalGrades.LOOT_MODIFIERS.register(modBus);
-      AvoidingRandomSpread.PLACEMENTS.register(modBus);
       modBus.addListener((ModConfigEvent e) -> {
          Refining.clearCache();
          RefineStats.clearCache();

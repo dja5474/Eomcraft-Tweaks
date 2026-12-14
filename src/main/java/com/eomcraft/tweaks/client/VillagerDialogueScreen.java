@@ -52,6 +52,10 @@ public class VillagerDialogueScreen extends Screen {
     private record Option(int id, Component text) {
     }
 
+    /** 선택지 줄바꿈 결과. 화면 크기가 바뀔 때만 다시 계산한다(매 프레임 계산하지 않음). */
+    private final List<List<FormattedCharSequence>> optionLines = new ArrayList<>();
+    private int optionsHeight;
+
     private final VillagerTalkPackets.Open message;
     private final List<Option> options = new ArrayList<>();
     private final long boxStartTime;
@@ -82,6 +86,14 @@ public class VillagerDialogueScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        this.optionLines.clear();
+        this.optionsHeight = 0;
+        int width = this.choiceWidth();
+        for (Option option : this.options) {
+            List<FormattedCharSequence> lines = this.font.split(option.text(), width);
+            this.optionLines.add(lines);
+            this.optionsHeight += choiceHeight(lines) + (this.optionLines.size() > 1 ? CHOICE_GAP : 0);
+        }
         this.beginCameraTurn();
     }
 
@@ -127,9 +139,8 @@ public class VillagerDialogueScreen extends Screen {
 
         int width = this.choiceWidth();
         int x = (this.width - width) / 2;
-        int y = boxY - CHOICE_BOTTOM_GAP - this.choicesHeight(width);
-        for (Option option : this.options) {
-            List<FormattedCharSequence> lines = this.font.split(option.text(), width);
+        int y = boxY - CHOICE_BOTTOM_GAP - this.optionsHeight;
+        for (List<FormattedCharSequence> lines : this.optionLines) {
             int height = choiceHeight(lines);
             boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
             graphics.fill(x - 4, y - 2, x + width + 4, y + height + 2, hovered ? 0xAAFFF5E1 : 0x66FFF5E1);
@@ -146,17 +157,6 @@ public class VillagerDialogueScreen extends Screen {
         return Math.max(80, Math.min(CHOICE_MAX_W, this.width - 32));
     }
 
-    private int choicesHeight(int width) {
-        int total = 0;
-        for (int i = 0; i < this.options.size(); i++) {
-            total += choiceHeight(this.font.split(this.options.get(i).text(), width));
-            if (i < this.options.size() - 1) {
-                total += CHOICE_GAP;
-            }
-        }
-        return total;
-    }
-
     private static int choiceHeight(List<FormattedCharSequence> lines) {
         return Math.max(CHOICE_MIN_H, lines.size() * 9 + CHOICE_PADDING_Y * 2);
     }
@@ -164,11 +164,11 @@ public class VillagerDialogueScreen extends Screen {
     private int choiceAt(double mouseX, double mouseY) {
         int width = this.choiceWidth();
         int x = (this.width - width) / 2;
-        int y = this.boxY() - CHOICE_BOTTOM_GAP - this.choicesHeight(width);
-        for (Option option : this.options) {
-            int height = choiceHeight(this.font.split(option.text(), width));
+        int y = this.boxY() - CHOICE_BOTTOM_GAP - this.optionsHeight;
+        for (int i = 0; i < this.optionLines.size(); i++) {
+            int height = choiceHeight(this.optionLines.get(i));
             if (mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height) {
-                return option.id();
+                return this.options.get(i).id();
             }
             y += height + CHOICE_GAP;
         }
@@ -219,6 +219,15 @@ public class VillagerDialogueScreen extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    /** 화면이 어떤 이유로든 닫히면 서버에 알려 주민을 풀어 준다. (거래창으로 넘어간 경우 서버가 무시한다) */
+    @Override
+    public void removed() {
+        super.removed();
+        if (this.minecraft != null && this.minecraft.getConnection() != null) {
+            ParryNetwork.sendToServer(new VillagerTalkPackets.Choice(this.message.entityId(), VillagerTalk.CHOICE_LEAVE));
+        }
     }
 
     private void choose(int choice) {

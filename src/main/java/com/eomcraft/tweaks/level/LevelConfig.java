@@ -1,7 +1,14 @@
 package com.eomcraft.tweaks.level;
 
+import com.eomcraft.tweaks.util.ConfigCache;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 
@@ -29,41 +36,51 @@ public final class LevelConfig {
    public static final ForgeConfigSpec.DoubleValue MOB_RANGED_DAMAGE_SCALE;
    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FIXED_MOB_LEVELS;
 
-   public static ResourceLocation gateAt(int level) {
-      ResourceLocation found = null;
-
-      for(String entry : (List<? extends String>)LEVEL_GATES.get()) {
-         Map.Entry<Integer, ResourceLocation> gate = parseGate(entry);
-         if (gate != null && gate.getKey() == level) {
-            found = (ResourceLocation)gate.getValue();
+   /** 설정 목록은 바뀔 때만 다시 해석한다. (몹이 생길 때마다 불리므로) */
+   private static final class Parsed {
+      static final ConfigCache<List<? extends String>, Int2ObjectMap<ResourceLocation>> GATES = new ConfigCache<>(() -> LEVEL_GATES.get(), entries -> {
+         Int2ObjectOpenHashMap<ResourceLocation> map = new Int2ObjectOpenHashMap<>();
+         for (String entry : entries) {
+            Map.Entry<Integer, ResourceLocation> gate = parseGate(entry);
+            if (gate != null) {
+               map.put(gate.getKey().intValue(), gate.getValue());
+            }
          }
-      }
+         return map;
+      });
+      static final ConfigCache<List<? extends String>, Set<ResourceLocation>> GATE_MOBS = new ConfigCache<>(() -> LEVEL_GATES.get(), entries -> {
+         Set<ResourceLocation> mobs = new HashSet<>();
+         for (String entry : entries) {
+            Map.Entry<Integer, ResourceLocation> gate = parseGate(entry);
+            if (gate != null) {
+               mobs.add(gate.getValue());
+            }
+         }
+         return Set.copyOf(mobs);
+      });
+      static final ConfigCache<List<? extends String>, Object2IntMap<ResourceLocation>> FIXED = new ConfigCache<>(() -> FIXED_MOB_LEVELS.get(), entries -> {
+         Object2IntOpenHashMap<ResourceLocation> map = new Object2IntOpenHashMap<>();
+         map.defaultReturnValue(-1);
+         for (String entry : entries) {
+            Map.Entry<ResourceLocation, Integer> fixed = parseFixed(entry);
+            if (fixed != null) {
+               map.put(fixed.getKey(), fixed.getValue().intValue());
+            }
+         }
+         return map;
+      });
+   }
 
-      return found;
+   public static ResourceLocation gateAt(int level) {
+      return Parsed.GATES.get().get(level);
    }
 
    public static boolean isGateMob(ResourceLocation type) {
-      for(String entry : (List<? extends String>)LEVEL_GATES.get()) {
-         Map.Entry<Integer, ResourceLocation> gate = parseGate(entry);
-         if (gate != null && ((ResourceLocation)gate.getValue()).equals(type)) {
-            return true;
-         }
-      }
-
-      return false;
+      return type != null && Parsed.GATE_MOBS.get().contains(type);
    }
 
    public static int fixedLevel(ResourceLocation type) {
-      int found = -1;
-
-      for(String entry : (List<? extends String>)FIXED_MOB_LEVELS.get()) {
-         Map.Entry<ResourceLocation, Integer> fixed = parseFixed(entry);
-         if (fixed != null && ((ResourceLocation)fixed.getKey()).equals(type)) {
-            found = fixed.getValue();
-         }
-      }
-
-      return found;
+      return type == null ? -1 : Parsed.FIXED.get().getInt(type);
    }
 
    static Map.Entry<ResourceLocation, Integer> parseFixed(String entry) {
@@ -153,16 +170,6 @@ public final class LevelConfig {
       public double at(int level) {
          int n = this.every.get();
          return n <= 0 ? 0.0D : (double)(level / n) * this.amount.get();
-      }
-
-      public int nextAfter(int level, int max) {
-         int n = this.every.get();
-         if (n > 0 && !(this.amount.get() <= 0.0D)) {
-            int next = (level / n + 1) * n;
-            return next > max ? -1 : next;
-         } else {
-            return -1;
-         }
       }
    }
 }

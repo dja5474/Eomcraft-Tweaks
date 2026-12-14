@@ -102,7 +102,6 @@ EOMCRAFT 모드팩 전용 모드. 전투(패링·구르기), 레벨·스탯, 무
 - Spell Engine: 스킬 쿨타임 동안 무기의 우클릭 기능(활 쏘기 등)이 막히지 않도록 분리.
 - Brutality의 Photon 이펙트 끄기(Let There Be Atmosphere와 같이 쓰면 화면이 검게 되는 문제), 지정한 모드의 이펙트도 끄기.
 - Brutality / Lethality 아이템 툴팁의 희귀도 줄(Mythic 등) 숨기기.
-- 서로 다른 모드의 큰 구조물이 겹쳐 생성되지 않게 간격 조정(내장 데이터팩, Lithostitched 필요).
 - **주민 대화창**: 주민·떠돌이 상인을 우클릭하면 Saint's Dragons의 NPC 대화창(같은 텍스처·타자 효과·목소리)이 뜬다.
   직업별 인사말 뒤에 "거래하자."를 고르면 거래창이 열린다(숫자키 1·2로도 선택). 웅크리고 우클릭하면 바로 거래창,
   이름표·끈·스폰알을 들고 있으면 바닐라 동작 그대로.
@@ -146,4 +145,3 @@ IntelliJ IDEA: 폴더를 열면 Gradle 프로젝트로 인식됨. Gradle JVM은 
 `src/main/java` 대부분은 배포 jar를 리매핑 + 디컴파일해 복원한 것이라 주석이 없고 일부 지역변수명이 변형되어 있다
 (`var10000`, `name_` 등). 복원 후 컴파일 오류(raw List 캐스트, mixin `(T)(Object)this` 캐스트, 제네릭 타입,
 겹치는 변수명)를 수정했다.
-원본 jar는 `tools/original/`에 보관 (`eomcraft_tweaks-test3.jar`가 최신). 리매핑만 다시 하려면 `./gradlew remapOriginal`.

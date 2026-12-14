@@ -1,11 +1,12 @@
 package com.eomcraft.tweaks.server;
 
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -94,37 +95,106 @@ public final class CritAttributes {
         return instance == null ? fallback : instance.getValue();
     }
 
+    private static final Operation[] OPERATIONS = Operation.values();
+    /** 플레이어별 마지막으로 맞춘 상태의 지문. 바뀌지 않았으면 그 틱은 아무것도 하지 않는다. */
+    private static final Map<Player, int[]> FINGERPRINTS = new WeakHashMap<>();
+    /** 등록된 속성은 게임 중에 바뀌지 않으므로 한 번만 찾아 둔다. */
+    private static volatile Attribute[] sourceAttributes;
+    private static volatile Attribute[] targetAttributes;
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent event) {
         if (event.phase != Phase.END || event.player.level().isClientSide) {
             return;
         }
-        for (ResourceLocation target : TARGETS) {
-            sync(event.player, target);
+
+        Player player = event.player;
+        resolve();
+        int fingerprint = fingerprint(player);
+        int[] last = FINGERPRINTS.computeIfAbsent(player, p -> new int[]{fingerprint + 1});
+        if (last[0] == fingerprint) {
+            return;
         }
+
+        for (int i = 0; i < TARGETS.length; i++) {
+            sync(player, i);
+        }
+        last[0] = fingerprint(player);
     }
 
-    private static void sync(LivingEntity entity, ResourceLocation targetId) {
-        Attribute target = ForgeRegistries.ATTRIBUTES.getValue(targetId);
+    private static void resolve() {
+        if (targetAttributes != null) {
+            return;
+        }
+        Attribute[] sources = new Attribute[SOURCES.length];
+        for (int i = 0; i < SOURCES.length; i++) {
+            sources[i] = ForgeRegistries.ATTRIBUTES.getValue(SOURCES[i].id());
+        }
+        Attribute[] targets = new Attribute[TARGETS.length];
+        for (int i = 0; i < TARGETS.length; i++) {
+            targets[i] = ForgeRegistries.ATTRIBUTES.getValue(TARGETS[i]);
+        }
+        sourceAttributes = sources;
+        targetAttributes = targets;
+    }
+
+    /** 원본 속성의 수정치와 대상 속성의 미러를 모두 반영한 해시. 할당 없이 계산한다. */
+    private static int fingerprint(LivingEntity entity) {
+        int hash = 1;
+        hash = hashModifiers(entity, sourceAttributes, hash, false);
+        return hashModifiers(entity, targetAttributes, hash, true);
+    }
+
+    private static int hashModifiers(LivingEntity entity, Attribute[] attributes, int hash, boolean mirrorsOnly) {
+        for (Attribute attribute : attributes) {
+            AttributeInstance instance = attribute == null ? null : entity.getAttribute(attribute);
+            hash = hash * 31 + (instance == null ? 0 : 1);
+            if (instance == null) {
+                continue;
+            }
+            for (Operation op : OPERATIONS) {
+                for (AttributeModifier m : instance.getModifiers(op)) {
+                    if (!mirrorsOnly || MIRROR_NAME.equals(m.getName())) {
+                        hash = hash * 31 + m.getId().hashCode();
+                        hash = hash * 31 + Double.hashCode(m.getAmount());
+                        hash = hash * 31 + op.ordinal();
+                    }
+                }
+            }
+        }
+        return hash;
+    }
+
+    /** 원본 수정치 id에서 미러 id를 만든다(원본 종류마다 다른 값으로 섞음). */
+    private static UUID mirrorId(int sourceIndex, UUID source) {
+        long salt = 0x9E3779B97F4A7C15L * (sourceIndex + 1);
+        return new UUID(source.getMostSignificantBits() ^ salt, source.getLeastSignificantBits() ^ Long.rotateLeft(salt, 29));
+    }
+
+    private static void sync(LivingEntity entity, int targetIndex) {
+        Attribute target = targetAttributes[targetIndex];
         AttributeInstance to = target == null ? null : entity.getAttribute(target);
         if (to == null) {
             return;
         }
 
+        ResourceLocation targetId = TARGETS[targetIndex];
         Map<UUID, AttributeModifier> wanted = new HashMap<>();
-        for (Source source : SOURCES) {
+        for (int i = 0; i < SOURCES.length; i++) {
+            Source source = SOURCES[i];
             if (!source.target().equals(targetId)) {
                 continue;
             }
-            Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(source.id());
+            Attribute attribute = sourceAttributes[i];
             AttributeInstance from = attribute == null ? null : entity.getAttribute(attribute);
             if (from == null) {
                 continue;
             }
-            for (AttributeModifier m : from.getModifiers()) {
-                Operation op = source.mapping().operation(m.getOperation());
-                UUID id = UUID.nameUUIDFromBytes((MIRROR_NAME + "|" + source.id() + "|" + m.getId()).getBytes(StandardCharsets.UTF_8));
-                wanted.put(id, new AttributeModifier(id, MIRROR_NAME, source.mapping().amount(m.getAmount()), op));
+            for (Operation fromOp : OPERATIONS) {
+                for (AttributeModifier m : from.getModifiers(fromOp)) {
+                    UUID id = mirrorId(i, m.getId());
+                    wanted.put(id, new AttributeModifier(id, MIRROR_NAME, source.mapping().amount(m.getAmount()), source.mapping().operation(fromOp)));
+                }
             }
         }
 

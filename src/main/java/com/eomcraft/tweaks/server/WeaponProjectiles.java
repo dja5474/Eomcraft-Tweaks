@@ -2,10 +2,14 @@ package com.eomcraft.tweaks.server;
 
 import com.eomcraft.tweaks.ParryConfig;
 import com.eomcraft.tweaks.compat.LethalityCompat;
+import com.eomcraft.tweaks.util.ConfigCache;
 import com.eomcraft.tweaks.util.ItemFilter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -13,30 +17,39 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public final class WeaponProjectiles {
     private static final int MIN_INTERVAL_TICKS = 5;
     private static final Map<ServerPlayer, Long> LAST_VOLLEY = new WeakHashMap<>();
+    private static final ResourceKey<Item> EXCLUDED_GAELS = ResourceKey.create(Registries.ITEM, new ResourceLocation("lethality", "gaels_greatsword"));
+    private static final ResourceKey<Item> EXCLUDED_DEVILS = ResourceKey.create(Registries.ITEM, new ResourceLocation("lethality", "devils_devastation"));
+    /** 설정은 바뀔 때만 다시 해석한다. */
+    private static final ConfigCache<List<? extends String>, List<WeaponProjectiles.Entry>> ENTRIES = new ConfigCache<>(() -> ParryConfig.WEAPON_PROJECTILES.get(), entries -> {
+        List<WeaponProjectiles.Entry> parsed = new ArrayList<>();
+        for (String raw : entries) {
+            WeaponProjectiles.Entry entry = WeaponProjectiles.Entry.parse(raw);
+            if (entry != null) {
+                parsed.add(entry);
+            }
+        }
+        return List.copyOf(parsed);
+    });
 
     public static boolean isValid(Object o) {
         return o instanceof String s && WeaponProjectiles.Entry.parse(s) != null;
     }
 
     public static WeaponProjectiles.Entry find(Item item) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        if (id != null && !id.toString().equals("lethality:gaels_greatsword") && !id.toString().equals("lethality:devils_devastation")) {
-            for (String raw : ParryConfig.WEAPON_PROJECTILES.get()) {
-                WeaponProjectiles.Entry entry = WeaponProjectiles.Entry.parse(raw);
-                if (entry != null && ItemFilter.matches(entry.weapon, item)) {
-                    return entry;
-                }
-            }
-
-            return null;
-        } else {
+        // 레설리티의 원래 무기는 자체 투사체가 있으므로 제외한다.
+        if (item.builtInRegistryHolder().is(EXCLUDED_GAELS) || item.builtInRegistryHolder().is(EXCLUDED_DEVILS)) {
             return null;
         }
+        for (WeaponProjectiles.Entry entry : ENTRIES.get()) {
+            if (entry.filter.matches(item)) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     public static void trySlash(ServerPlayer player) {
@@ -67,7 +80,11 @@ public final class WeaponProjectiles {
     private WeaponProjectiles() {
     }
 
-    public record Entry(String weapon, WeaponProjectiles.Volley volley, float damageMultiplier) {
+    public record Entry(String weapon, WeaponProjectiles.Volley volley, float damageMultiplier, ItemFilter.Compiled filter) {
+        Entry(String weapon, WeaponProjectiles.Volley volley, float damageMultiplier) {
+            this(weapon, volley, damageMultiplier, ItemFilter.compile(List.of(weapon)));
+        }
+
         static WeaponProjectiles.Entry parse(String entry) {
             int eq = entry.indexOf(61);
             if (eq <= 0) {

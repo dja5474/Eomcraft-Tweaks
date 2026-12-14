@@ -2,7 +2,11 @@ package com.eomcraft.tweaks.server;
 
 import com.eomcraft.tweaks.ParryConfig;
 import com.eomcraft.tweaks.compat.LethalityCompat;
+import com.eomcraft.tweaks.util.ConfigCache;
 import com.eomcraft.tweaks.util.ItemFilter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -26,6 +30,27 @@ import net.minecraftforge.registries.ForgeRegistries;
    bus = Bus.FORGE
 )
 public final class WeaponEffects {
+   /** 근접 공격마다 확인하므로 설정은 한 번만 해석해 둔다. */
+   private static final ConfigCache<List<? extends String>, List<WeaponEffects.Entry>> ENTRIES = new ConfigCache<>(() -> ParryConfig.WEAPON_EFFECTS.get(), entries -> {
+      List<WeaponEffects.Entry> parsed = new ArrayList<>();
+      for (String entry : entries) {
+         WeaponEffects.Entry e = WeaponEffects.Entry.parse(entry);
+         if (e != null) {
+            parsed.add(e);
+         }
+      }
+      return List.copyOf(parsed);
+   });
+   private static final ConfigCache<List<? extends String>, Map<ResourceLocation, WeaponEffects.Burst>> BURSTS = new ConfigCache<>(() -> ParryConfig.WEAPON_EFFECT_BURSTS.get(), entries -> {
+      Map<ResourceLocation, WeaponEffects.Burst> map = new HashMap<>();
+      for (String entry : entries) {
+         WeaponEffects.Burst burst = WeaponEffects.Burst.parse(entry);
+         if (burst != null) {
+            map.putIfAbsent(burst.effect, burst);
+         }
+      }
+      return Map.copyOf(map);
+   });
    private static boolean bursting;
 
    @SubscribeEvent(
@@ -43,9 +68,8 @@ public final class WeaponEffects {
                   return;
                }
 
-               for(String entry : (List<? extends String>)ParryConfig.WEAPON_EFFECTS.get()) {
-                  WeaponEffects.Entry parsed = WeaponEffects.Entry.parse(entry);
-                  if (parsed != null && ItemFilter.matches(parsed.weapon, weapon.getItem())) {
+               for(WeaponEffects.Entry parsed : ENTRIES.get()) {
+                  if (parsed.filter.matches(weapon.getItem())) {
                      MobEffect effect = (MobEffect)ForgeRegistries.MOB_EFFECTS.getValue(parsed.effect);
                      if (effect != null && (parsed.chance >= 100 || attacker.getRandom().nextInt(100) < parsed.chance)) {
                         int amplifier = parsed.nextAmplifier(target.getEffect(effect));
@@ -117,14 +141,7 @@ public final class WeaponEffects {
 
    static record Burst(ResourceLocation effect, int threshold, float percent, boolean ofMaxHealth) {
       static WeaponEffects.Burst find(ResourceLocation effect) {
-         for(String entry : (List<? extends String>)ParryConfig.WEAPON_EFFECT_BURSTS.get()) {
-            WeaponEffects.Burst burst = parse(entry);
-            if (burst != null && burst.effect.equals(effect)) {
-               return burst;
-            }
-         }
-
-         return null;
+         return BURSTS.get().get(effect);
       }
 
       static WeaponEffects.Burst parse(String entry) {
@@ -154,7 +171,11 @@ public final class WeaponEffects {
       }
    }
 
-   static record Entry(String weapon, ResourceLocation effect, int duration, int amplifier, int chance, int step, int max) {
+   static record Entry(String weapon, ResourceLocation effect, int duration, int amplifier, int chance, int step, int max, ItemFilter.Compiled filter) {
+      Entry(String weapon, ResourceLocation effect, int duration, int amplifier, int chance, int step, int max) {
+         this(weapon, effect, duration, amplifier, chance, step, max, ItemFilter.compile(List.of(weapon)));
+      }
+
       int nextAmplifier(MobEffectInstance current) {
          return this.step > 0 && current != null ? Math.max(this.amplifier, Math.min(this.max, current.getAmplifier() + this.step)) : this.amplifier;
       }
