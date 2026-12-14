@@ -1,14 +1,12 @@
 package com.eomcraft.tweaks.client;
 
-import com.eomcraft.tweaks.network.ParryNetwork;
-import com.eomcraft.tweaks.network.VillagerTalkPackets;
-import com.eomcraft.tweaks.server.VillagerTalk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,8 +21,11 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * Saint's Dragons(Ivy) 대화창과 같은 텍스처·연출을 쓰는 주민 대화창.
- * 상자가 아래에서 미끄러져 올라오고, 글자가 한 자씩 찍히며, 카메라가 주민 쪽으로 돌아간다.
+ * Saint's Dragons(Ivy) 대화창과 같은 텍스처·연출을 쓰는 상인 대화창.
+ * 상자가 아래에서 미끄러져 올라오고, 글자가 한 자씩 찍히며, 카메라가 상인 쪽으로 돌아간다.
+ *
+ * <p>서버가 이미 연 거래창({@link MerchantScreen}) 대신 먼저 보여 준다. 거래는 서버에서 이미 시작된 상태이므로
+ * "거래하자"는 그 거래창을 그대로 보여 주고, 닫으면 거래도 닫힌다.
  */
 @OnlyIn(Dist.CLIENT)
 public class VillagerDialogueScreen extends Screen {
@@ -49,6 +50,9 @@ public class VillagerDialogueScreen extends Screen {
     private static final int CHOICE_BOTTOM_GAP = 10;
     private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
 
+    private static final int CHOICE_TRADE = 0;
+    private static final int CHOICE_LEAVE = 1;
+
     private record Option(int id, Component text) {
     }
 
@@ -56,7 +60,12 @@ public class VillagerDialogueScreen extends Screen {
     private final List<List<FormattedCharSequence>> optionLines = new ArrayList<>();
     private int optionsHeight;
 
-    private final VillagerTalkPackets.Open message;
+    private final Entity entity;
+    private final MerchantScreen tradeScreen;
+    private final Component speakerName;
+    private final Component text;
+    /** 거래창으로 넘어가는 중이면 거래를 닫지 않는다. */
+    private boolean toTrade;
     private final List<Option> options = new ArrayList<>();
     private final long boxStartTime;
     private final long textStartTime;
@@ -71,13 +80,14 @@ public class VillagerDialogueScreen extends Screen {
     private float cameraTargetYaw;
     private float cameraTargetPitch;
 
-    public VillagerDialogueScreen(VillagerTalkPackets.Open message) {
+    public VillagerDialogueScreen(Entity entity, MerchantScreen tradeScreen, Component text) {
         super(Component.translatable("dialogue.eomcraft_tweaks.villager.title"));
-        this.message = message;
-        if (message.canTrade()) {
-            this.options.add(new Option(VillagerTalk.CHOICE_TRADE, Component.translatable("dialogue.eomcraft_tweaks.villager.choice.trade")));
-        }
-        this.options.add(new Option(VillagerTalk.CHOICE_LEAVE, Component.translatable("dialogue.eomcraft_tweaks.villager.choice.leave")));
+        this.entity = entity;
+        this.tradeScreen = tradeScreen;
+        this.speakerName = entity.getDisplayName();
+        this.text = text;
+        this.options.add(new Option(CHOICE_TRADE, Component.translatable("dialogue.eomcraft_tweaks.villager.choice.trade")));
+        this.options.add(new Option(CHOICE_LEAVE, Component.translatable("dialogue.eomcraft_tweaks.villager.choice.leave")));
         long now = System.currentTimeMillis();
         this.boxStartTime = now;
         this.textStartTime = now;
@@ -112,7 +122,7 @@ public class VillagerDialogueScreen extends Screen {
     }
 
     private Entity speaker() {
-        return this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.message.entityId());
+        return this.entity.isRemoved() ? null : this.entity;
     }
 
     // ---- 렌더링
@@ -124,7 +134,7 @@ public class VillagerDialogueScreen extends Screen {
         int boxY = this.boxY();
         this.renderChoices(graphics, boxY, mouseX, mouseY);
         graphics.blit(TEXTURE, boxX, boxY, 0.0F, 80.0F, BOX_W, BOX_H, 256, 256);
-        graphics.drawString(this.font, this.message.speaker(), boxX + TEXT_X, boxY + TEXT_Y, TEXT_COLOR, false);
+        graphics.drawString(this.font, this.speakerName, boxX + TEXT_X, boxY + TEXT_Y, TEXT_COLOR, false);
 
         String visible = this.visibleText();
         this.playVoiceBlip(visible);
@@ -221,19 +231,20 @@ public class VillagerDialogueScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    /** 화면이 어떤 이유로든 닫히면 서버에 알려 주민을 풀어 준다. (거래창으로 넘어간 경우 서버가 무시한다) */
+    /** Esc·"그럼 이만"·멀어짐: 서버에 열려 있는 거래도 닫는다(상인이 다시 자유롭게 움직임). */
     @Override
-    public void removed() {
-        super.removed();
-        if (this.minecraft != null && this.minecraft.getConnection() != null) {
-            ParryNetwork.sendToServer(new VillagerTalkPackets.Choice(this.message.entityId(), VillagerTalk.CHOICE_LEAVE));
+    public void onClose() {
+        if (!this.toTrade && this.minecraft != null && this.minecraft.player != null) {
+            this.minecraft.player.closeContainer();
+        } else {
+            super.onClose();
         }
     }
 
     private void choose(int choice) {
-        if (choice == VillagerTalk.CHOICE_TRADE) {
-            // 서버가 거래창을 열면 이 화면은 자연스럽게 교체된다.
-            ParryNetwork.sendToServer(new VillagerTalkPackets.Choice(this.message.entityId(), choice));
+        if (choice == CHOICE_TRADE) {
+            this.toTrade = true;
+            this.minecraft.setScreen(this.tradeScreen);
         } else {
             this.onClose();
         }
@@ -242,7 +253,7 @@ public class VillagerDialogueScreen extends Screen {
     // ---- 타자 효과
 
     private String visibleText() {
-        String full = this.message.text().getString();
+        String full = this.text.getString();
         if (this.textSkipped) {
             return full;
         }
@@ -262,7 +273,7 @@ public class VillagerDialogueScreen extends Screen {
     private Component visibleComponent(String visible) {
         int[] remaining = {visible.codePointCount(0, visible.length())};
         MutableComponent result = Component.empty();
-        this.message.text().visit((style, text) -> {
+        this.text.visit((style, text) -> {
             if (remaining[0] > 0) {
                 int kept = Math.min(remaining[0], text.codePointCount(0, text.length()));
                 result.append(Component.literal(text.substring(0, text.offsetByCodePoints(0, kept))).withStyle(style));
@@ -277,7 +288,7 @@ public class VillagerDialogueScreen extends Screen {
         if (this.textSkipped) {
             return true;
         }
-        String full = this.message.text().getString();
+        String full = this.text.getString();
         return System.currentTimeMillis() - this.textStartTime >= TEXT_DELAY_MS + full.codePointCount(0, full.length()) * CHAR_INTERVAL_MS;
     }
 
