@@ -243,3 +243,11 @@ description='''Gameplay tweaks for EOMCRAFT: parrying (R, rebindable) with Playe
     versionRange="[3.0,)"
     ordering="AFTER"
     side="CLIENT"
+
+# 주민 대화창 (Saint's Dragons 대화창 텍스처·목소리 사용)
+[[dependencies.eomcraft_tweaks]]
+    modId="saintsdragons"
+    mandatory=true
+    versionRange="[0.9.88,)"
+    ordering="AFTER"
+    side="BOTH"
