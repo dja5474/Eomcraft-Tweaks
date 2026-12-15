@@ -9,6 +9,12 @@ public final class ClientParryState {
     private static int remaining = 0;
     private static int flash = 0;
     private static int hitPulse = 0;
+    /** 완충 뒤 게이지를 그대로 보여 주는 시간, 그 뒤 서서히 사라지는 시간(틱). */
+    private static final int HUD_HOLD_TICKS = 20;
+    private static final int HUD_FADE_TICKS = 20;
+    private static final int HUD_HIDDEN = HUD_HOLD_TICKS + HUD_FADE_TICKS;
+    /** 완충된 뒤 지난 틱. 처음에는 숨긴 상태로 시작한다. */
+    private static int idleTicks = HUD_HIDDEN;
     private static int attemptCooldown = 50;
 
     public static boolean isReady() {
@@ -41,7 +47,21 @@ public final class ClientParryState {
         hitPulse = 5;
     }
 
+    /** 패링 게이지의 불투명도. 패링 사용~재충전 중에는 1, 완충 뒤 잠시 유지했다가 0으로 줄어든다. */
+    public static float hudAlpha(float partialTick) {
+        if (!isReady()) {
+            return 1.0F;
+        }
+        return idleTicks >= HUD_HIDDEN ? 0.0F : Math.max(0.0F, Math.min(1.0F, (HUD_HIDDEN - idleTicks - partialTick) / HUD_FADE_TICKS));
+    }
+
     public static void tick() {
+        if (!isReady()) {
+            idleTicks = 0;
+        } else if (idleTicks < HUD_HIDDEN) {
+            idleTicks++;
+        }
+
         if (hitPulse > 0) {
             hitPulse--;
         }
@@ -87,6 +107,7 @@ public final class ClientParryState {
         remaining = 0;
         flash = 0;
         hitPulse = 0;
+        idleTicks = HUD_HIDDEN;
     }
 
     private ClientParryState() {
