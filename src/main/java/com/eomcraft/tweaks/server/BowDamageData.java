@@ -48,7 +48,8 @@ import org.slf4j.Logger;
  * </pre>
  * The value replaces the bow's own {@code ranged_weapon:damage} (its base ADDITION modifier) in main hand and off hand,
  * so the tooltip, refining %, level-up stat and BowDamage all use it. Item ids win over tags; for the same key, packs
- * loaded later override earlier ones. Synced to clients so tooltips match.
+ * loaded later override earlier ones. Synced to clients so tooltips match. Terramity guns work the same way and fall back
+ * to the defaults in GunDamage when no datapack lists them.
  */
 @EventBusSubscriber(modid = "eomcraft_tweaks")
 public final class BowDamageData extends SimpleJsonResourceReloadListener {
@@ -117,9 +118,6 @@ public final class BowDamageData extends SimpleJsonResourceReloadListener {
 
     private static Optional<Double> resolve(Item item) {
         Map<String, Double> table = raw;
-        if (table.isEmpty()) {
-            return Optional.empty();
-        }
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
         if (id != null && table.containsKey(id.toString())) {
             return Optional.of(table.get(id.toString()));
@@ -134,7 +132,11 @@ public final class BowDamageData extends SimpleJsonResourceReloadListener {
                 }
             }
         }
-        return Optional.ofNullable(tagged);
+        if (tagged != null) {
+            return Optional.of(tagged);
+        }
+        GunDamage.Gun gun = GunDamage.gun(item);
+        return gun == null ? Optional.empty() : Optional.of(gun.damage());
     }
 
     /** HIGH: before refining (LOW) scales the bow's damage by %. */
@@ -144,6 +146,10 @@ public final class BowDamageData extends SimpleJsonResourceReloadListener {
             return;
         }
         ItemStack stack = event.getItemStack();
+        boolean gun = GunDamage.gun(stack.getItem()) != null;
+        if (gun && event.getSlotType() == EquipmentSlot.OFFHAND) {
+            return; // a gun fired from the off hand works out its own damage (GunDamage)
+        }
         Optional<Double> damage = damageFor(stack.getItem());
         if (damage.isEmpty()) {
             return;
@@ -166,6 +172,9 @@ public final class BowDamageData extends SimpleJsonResourceReloadListener {
             }
             event.removeModifier(attribute, m);
         }
-        event.addModifier(attribute, new AttributeModifier(id != null ? id : FALLBACK_ID, "Bow damage (datapack)", damage.get(), Operation.ADDITION));
+        if (id == null) {
+            id = gun ? GunDamage.BASE_DAMAGE_ID : FALLBACK_ID;
+        }
+        event.addModifier(attribute, new AttributeModifier(id, "Bow damage (datapack)", damage.get(), Operation.ADDITION));
     }
 }

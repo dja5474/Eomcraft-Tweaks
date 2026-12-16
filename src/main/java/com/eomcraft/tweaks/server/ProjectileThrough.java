@@ -41,6 +41,7 @@ public final class ProjectileThrough {
    }
 
    public static boolean hurt(Entity target, DamageSource source, float amount, Projectile projectile) {
+      amount = GunDamage.hitDamage(projectile, amount);
       boolean var10000;
       label88: {
          if (target instanceof LivingEntity living) {

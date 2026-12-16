@@ -303,5 +303,7 @@
   "dialogue.eomcraft_tweaks.merchant.relicron_mage.3": "탑을 지키는 것도 지루하군. 거래나 하세.",
   "dialogue.eomcraft_tweaks.merchant.tainted_mage.1": "오염된 힘도 쓰기 나름이지. 흥미가 있나?",
   "dialogue.eomcraft_tweaks.merchant.tainted_mage.2": "이 탑의 비밀 몇 가지를 팔 수 있다네.",
-  "dialogue.eomcraft_tweaks.merchant.tainted_mage.3": "가까이 오게. 냄새는 신경 쓰지 말고."
+  "dialogue.eomcraft_tweaks.merchant.tainted_mage.3": "가까이 오게. 냄새는 신경 쓰지 말고.",
+  "tooltip.eomcraft_tweaks.gun_pellets": "산탄 %s발을 합친 피해",
+  "tooltip.eomcraft_tweaks.gun_rapid": "추가 원거리 피해는 1/3만 적용"
 }

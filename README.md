@@ -88,6 +88,9 @@ EOMCRAFT 모드팩 전용 모드. 전투(패링·구르기), 레벨·스탯, 무
 
 - 활 피해 통일: 플레이어가 쏜 화살의 직격 피해 = 활의 `ranged_weapon:damage`(풀차지 기준).
 - 활별 피해 데이터팩: `data/<네임스페이스>/bow_damage/*.json`으로 활마다 기본 피해 지정 (아래 "데이터팩" 참고).
+- Terramity 총기 피해 통일: 탄환 피해 = 총의 `ranged_weapon:damage`. 툴팁에 표시되고 레벨 스탯·장신구 보너스도 반영된다.
+  산탄총은 탄환 전부를 합친 값, 로켓·운석포는 폭발 피해 기준. 연사 총(자동·점사·레이저 소총)은 추가 피해를 1/3만 받는다. 총별 기본값도 `bow_damage` 데이터팩으로 바꾼다(없으면 `GunDamage`의 기본값).
+  던지는 폭탄을 쏘는 `handcannon`은 제외.
 - `ranged_weapon:pull_time`(당김 속도)이 Too Many Bows 등 자체 발사 코드를 쓰는 활에도 적용.
   Punchy 1인칭 당김 애니메이션도 그 속도에 맞춰 빨라진다.
 - 새 속성:
@@ -116,7 +119,7 @@ EOMCRAFT 모드팩 전용 모드. 전투(패링·구르기), 레벨·스탯, 무
 
 - 활별 피해: `data/<네임스페이스>/bow_damage/*.json`
   ```json
-  { "minecraft:bow": 6, "too_many_bows:dark_bow": 20, "#forge:tools/bows": 7 }
+  { "minecraft:bow": 6, "too_many_bows:dark_bow": 20, "#forge:tools/bows": 7, "terramity:basic_rifle": 7 }
   ```
   활 자체의 `ranged_weapon:damage` 기본값을 이 값으로 교체한다(툴팁·제련%·레벨 스탯 모두 반영). 아이템 id가 태그보다 우선.
   `/reload`로 바로 반영된다(들고 있는 활은 다시 들면 갱신). 예시: `examples/datapack/`

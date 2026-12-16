@@ -303,5 +303,7 @@
   "dialogue.eomcraft_tweaks.merchant.relicron_mage.3": "Guarding a tower gets boring. Let's trade.",
   "dialogue.eomcraft_tweaks.merchant.tainted_mage.1": "Tainted power is only as bad as its user. Interested?",
   "dialogue.eomcraft_tweaks.merchant.tainted_mage.2": "I can sell you a few of this tower's secrets.",
-  "dialogue.eomcraft_tweaks.merchant.tainted_mage.3": "Come closer. Never mind the smell."
+  "dialogue.eomcraft_tweaks.merchant.tainted_mage.3": "Come closer. Never mind the smell.",
+  "tooltip.eomcraft_tweaks.gun_pellets": "Total of %s pellets",
+  "tooltip.eomcraft_tweaks.gun_rapid": "Only 1/3 of bonus ranged damage applies"
 }
