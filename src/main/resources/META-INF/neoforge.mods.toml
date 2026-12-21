@@ -1,0 +1,45 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="eomcraft_tweaks"
+version="1.0.0"
+displayName="Eomcraft-Tweaks"
+authors="dja547419"
+description='''Gameplay tweaks for EOMCRAFT.'''
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+# NeoForge
+[[dependencies.eomcraft_tweaks]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+# Minecraft
+[[dependencies.eomcraft_tweaks]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.21.2)"
+    ordering="NONE"
+    side="BOTH"
+
+# 마법 근접 피해 대상 무기 (Simply Swords)
+[[dependencies.eomcraft_tweaks]]
+    modId="simplyswords"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+# 마법 근접 피해의 주문력 (Iron's Spellbooks)
+[[dependencies.eomcraft_tweaks]]
+    modId="irons_spellbooks"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

@@ -1,0 +1,98 @@
+package com.eomcraft.tweaks;
+
+import java.util.List;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * config/eomcraft_tweaks-common.toml. 1.20.1 판과 같은 파일·섹션 이름을 써서 기존 설정을 그대로 옮길 수 있다.
+ */
+public final class ParryConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.BooleanValue SPELL_MELEE;
+    public static final ModConfigSpec.DoubleValue SPELL_MELEE_RATIO;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_SCHOOLS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_ITEMS;
+
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+
+        b.push("spell_melee");
+        SPELL_MELEE = b.comment(
+                "Melee hits with a weapon of an Iron's Spellbooks school (Simply Swords uniques, see 'schools') deal extra magic damage (minecraft:indirect_magic, purple in Damage Numbers):",
+                "melee damage x ratio x (spell power bonus + that school's spell power bonus); bonus = irons_spellbooks:spell_power / <school>_spell_power - 100%.",
+                "Example: spell power +300%, fire spell power +50%, a 10 damage brimstone_claymore hit -> 10 melee + 10 x 0.5 x 3.5 = 17.5 magic damage.")
+                .define("enabled", true);
+        SPELL_MELEE_RATIO = b.comment("Share of the melee damage the magic damage is based on (0.5 = half).")
+                .defineInRange("ratio", 0.5D, 0.0D, 100.0D);
+        SPELL_MELEE_SCHOOLS = b.comment(
+                "Weapon schools: \"modid:item=school\" (Iron's school ids: fire, ice, lightning, holy, ender, blood, evocation, nature, eldritch).",
+                "Several schools: \"modid:item=fire|holy\" - the one with the player's highest school bonus counts. Defaults follow Simply Swords' own spell scaling schools.")
+                .defineListAllowEmpty("schools", List.of(
+                    "simplyswords:brimstone_claymore=fire",
+                    "simplyswords:watcher_claymore=blood",
+                    "simplyswords:the_devourer=eldritch",
+                    "simplyswords:storms_edge=lightning",
+                    "simplyswords:stormscale=lightning",
+                    "simplyswords:awakened_stormscale=lightning",
+                    "simplyswords:ionbound_stormscale=lightning",
+                    "simplyswords:stormbringer=lightning",
+                    "simplyswords:bramblethorn=nature",
+                    "simplyswords:watching_warglaive=blood",
+                    "simplyswords:toxic_longsword=nature",
+                    "simplyswords:emberblade=fire",
+                    "simplyswords:hearthflame=fire",
+                    "simplyswords:soulkeeper=blood",
+                    "simplyswords:twisted_blade=blood",
+                    "simplyswords:soulstealer=blood",
+                    "simplyswords:soulrender=blood",
+                    "simplyswords:soulstalker=eldritch",
+                    "simplyswords:soulpyre=blood",
+                    "simplyswords:frostfall=ice",
+                    "simplyswords:molten_edge=fire",
+                    "simplyswords:livyatan=ice|lightning",
+                    "simplyswords:icewhisper=ice",
+                    "simplyswords:arcanethyst=eldritch",
+                    "simplyswords:thunderbrand=lightning",
+                    "simplyswords:mjolnir=lightning",
+                    "simplyswords:slumbering_lichblade=blood",
+                    "simplyswords:waking_lichblade=blood",
+                    "simplyswords:awakened_lichblade=blood",
+                    "simplyswords:shadowsting=ender",
+                    "simplyswords:righteous_relic=fire|holy",
+                    "simplyswords:sunfire=fire|holy",
+                    "simplyswords:tainted_relic=eldritch",
+                    "simplyswords:harbinger=eldritch",
+                    "simplyswords:whisperwind=evocation",
+                    "simplyswords:dreadwhisper=eldritch",
+                    "simplyswords:emberlash=fire",
+                    "simplyswords:waxweaver=fire",
+                    "simplyswords:hiveheart=nature",
+                    "simplyswords:stars_edge=ender",
+                    "simplyswords:wickpiercer=fire",
+                    "simplyswords:gloampiercer=eldritch",
+                    "simplyswords:tempest=fire|ice",
+                    "simplyswords:flamewind=fire",
+                    "simplyswords:magiscythe=ender",
+                    "simplyswords:enigma=evocation",
+                    "simplyswords:magispear=evocation",
+                    "simplyswords:magiblade=eldritch",
+                    "simplyswords:caelestis=eldritch",
+                    "simplyswords:dawnquiver=holy",
+                    "simplyswords:riftmane=evocation",
+                    "simplyswords:wraithfang=ender",
+                    "simplyswords:wraithmaw=ender",
+                    "simplyswords:bloodwake=blood",
+                    "simplyswords:chompolotl=nature",
+                    "simplyswords:dreadtide=eldritch"), () -> "", o -> o instanceof String);
+        SPELL_MELEE_ITEMS = b.comment(
+                "Other weapons that qualify when they themselves carry an irons_spellbooks:<school>_spell_power modifier: \"modid:item\", \"modid:*\" or \"#modid:tag\".")
+                .defineListAllowEmpty("weapons", List.of("simplyswords:*"), () -> "", o -> o instanceof String);
+        b.pop();
+
+        SPEC = b.build();
+    }
+
+    private ParryConfig() {
+    }
+}
