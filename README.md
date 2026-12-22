@@ -6,24 +6,27 @@ EOMCRAFT 모드팩용 게임플레이 조정 모드의 Minecraft 1.21.1 / NeoFor
 ## 옮긴 기능
 
 - **마법 근접 피해**: Iron's Spellbooks 학파가 정해진 무기(Simply Swords 유니크 등)로 때리면
-  `근접 피해 x ratio x (주문력 보너스 + 학파 주문력 보너스)`만큼 추가 마법 피해(`minecraft:indirect_magic`)를 준다.
+  `근접 피해 x ratio x (주문력 보너스 + 학파 주문력 보너스)`만큼 추가 마법 피해를 준다.
+  - Lodestone이 있으면 그 피해를 **Lodestone 마법 피해**(`lodestone:magic_damage`)로 넣는다: 그 타격 동안만 플레이어의 마법 피해 속성에
+    더해져 Lodestone이 `minecraft:magic` 피해로 넣으므로 마법 저항·마법 숙련도가 적용되고, 장비의 마법 피해와 한 번에 들어간다.
+    Lodestone이 없거나 `useLodestone = false`면 예전처럼 따로 `minecraft:indirect_magic` 피해로 넣는다.
   - 예: 주문력 +300%, 화염 주문력 +50%, 10 피해 brimstone_claymore 타격 → 근접 10 + 마법 10 x 0.5 x 3.5 = 17.5
   - 여러 학파 무기(`fire|holy`)는 플레이어의 학파 보너스가 가장 높은 쪽을 쓴다.
   - `weapons` 목록(기본 `simplyswords:*`)의 무기는 무기 자체에 `irons_spellbooks:<학파>_spell_power`가 붙어 있으면 그 학파로 친다.
   - 설정: `config/eomcraft_tweaks-common.toml`의 `[spell_melee]` (1.20.1 판과 같은 이름이라 그대로 옮길 수 있다).
-  - Iron's Spellbooks / Simply Swords는 선택 의존성이다. 없으면 아무 일도 하지 않는다.
+  - Iron's Spellbooks / Simply Swords / Lodestone은 선택 의존성이다. 없으면 아무 일도 하지 않는다.
 
 - **치명타 통합 (Apothic Attributes)**: 치명타는 Apothic Attributes 치명타 하나로 통일한다.
   - 점프 치명타(바닐라 낙하 공격 x1.5)는 꺼진다. 근접 치명타는 `apothic_attributes:crit_chance` / `crit_damage` 확률 굴림만 남는다.
   - Apothic 치명타 효과는 점프 치명타 효과로 바뀐다: Apothic 자체 치명타 파티클 대신 바닐라 치명타 소리와 별 파티클이 나오고,
     피해 숫자 모드(Shatterpoint 노란 숫자, Target Dummy `피해 (배율x)`)에 치명타로 표시된다.
     꺼진 점프 공격은 그 모드들에서도 치명타로 표시되지 않는다.
-  - GTBCS Spell Lib 주문 치명타도 같은 피해 숫자 모드에 치명타 숫자로 표시된다.
+  - GTBCS Spell Lib 주문 치명타도 점프 치명타 효과(소리, 별 파티클)가 나오고 피해 숫자 모드에 치명타 숫자로 표시된다.
   - GTBCS Spell Lib 주문 치명타가 Apothic 치명타를 따라간다:
     `spell_crit_chance += crit_chance`, `spell_crit_damage += crit_damage - 1`.
     기본값은 근접과 같은 5% / x1.5이고, 장비의 주문 치명타 수치는 그 위에 더해진다. GTBCS 속성 값 자체가 오르므로 스탯 화면에도 보인다.
   - 주문과 마법 근접 추가 피해에는 Apothic이 치명타를 다시 굴리지 않는다 (치명타 두 번 방지).
-  - 설정: `[crit]`의 `disableJumpCrit`, `apothicCritEffect`, `spellCritNumbers`, `spellCritFromApothic`.
+  - 설정: `[crit]`의 `disableJumpCrit`, `apothicCritEffect`, `spellCritEffect`, `spellCritFromApothic`.
 
 ## 빌드
 

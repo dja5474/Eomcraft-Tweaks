@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -39,7 +40,15 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       이 이벤트는 무적 시간 판정 전에 오므로 여기서 바로 추가 피해를 예약하지 않는다.</li>
  *   <li>{@link LivingDamageEvent.Pre}: 같은 공격이 무적 시간·방패를 통과해 실제로 들어갈 때만 예약한다.</li>
  * </ul>
- * 예약한 피해는 서버 틱 끝에 무적 시간을 무시하고 넣는다 (근접 타격의 무적 시간·lastHurt는 되돌린다).
+ * 추가 피해를 넣는 방법:
+ * <ul>
+ *   <li>Lodestone이 있으면 (기본): 그 타격 동안만 플레이어의 lodestone:magic_damage에 추가 피해를 더한다. Lodestone이
+ *       LivingDamageEvent.Post에서 그 값으로 마법 피해(minecraft:magic)를 넣으므로 마법 저항·마법 숙련도가 적용되고,
+ *       장비의 Lodestone 마법 피해와 한 번의 타격으로 합쳐진다. Lodestone은 공격 충전량을 다시 곱하므로 그만큼 나눠 둔다
+ *       (추가 피해는 이미 충전량이 반영된 근접 피해에서 계산했다).</li>
+ *   <li>Lodestone이 없거나 끄면: 서버 틱 끝에 minecraft:indirect_magic 피해를 무적 시간을 무시하고 넣는다
+ *       (근접 타격의 무적 시간·lastHurt는 되돌린다).</li>
+ * </ul>
  * Iron's Spellbooks 속성은 레지스트리 아이디로 찾으므로 그 모드가 없으면 아무 일도 하지 않는다.
  */
 @EventBusSubscriber(modid = EomcraftTweaks.MOD_ID)
@@ -52,8 +61,17 @@ public final class SpellMelee {
     /** 서버 틱 끝에 넣을 추가 피해. */
     private static final List<Pending> PENDING = new ArrayList<>();
 
+    private static final ResourceLocation LODESTONE_MAGIC_DAMAGE = ResourceLocation.fromNamespaceAndPath("lodestone", "magic_damage");
+    private static final ResourceLocation LODESTONE_MODIFIER = ResourceLocation.fromNamespaceAndPath(EomcraftTweaks.MOD_ID, "spell_melee");
+    /** Lodestone 공격 충전량이 이보다 낮으면 나누지 않는다 (거의 0으로 나누지 않게). */
+    private static final float MIN_ATTACK_STRENGTH = 0.05F;
+
     /** 추가 마법 피해를 넣는 중인지 (Apothic 치명타가 다시 굴리지 않게, server.ApothicCrits). */
     private static boolean applying;
+    /** lodestone:magic_damage에 추가 피해를 더해 둔 타격 (그 타격의 LivingDamageEvent.Post가 끝나면 뺀다). */
+    private static Pending lodestoneHit;
+    private static Holder<Attribute> lodestoneMagicDamage;
+    private static boolean lodestoneResolved;
 
     private static List<? extends String> parsedFrom;
     private static Map<ResourceLocation, List<String>> schoolMap = Map.of();
@@ -61,8 +79,13 @@ public final class SpellMelee {
     private SpellMelee() {
     }
 
-    public static boolean isApplying() {
-        return applying;
+    /** 마법 근접 추가 피해 타격인지: 이 모드가 넣는 indirect_magic, 또는 Lodestone이 더해 둔 값으로 넣는 magic. */
+    public static boolean isBonusHit(DamageSource source) {
+        if (applying) {
+            return true;
+        }
+        Pending hit = lodestoneHit;
+        return hit != null && source.is(DamageTypes.MAGIC) && source.getEntity() == hit.player();
     }
 
     private static Map<ResourceLocation, List<String>> schoolMap() {
@@ -169,7 +192,51 @@ public final class SpellMelee {
         Pending hit = INCOMING.get(target);
         if (hit != null && hit.source() == event.getSource()) {
             INCOMING.remove(target);
-            PENDING.add(hit);
+            if (!applyLodestone(hit)) {
+                PENDING.add(hit);
+            }
+        }
+    }
+
+    /** Lodestone 마법 피해로 넣는다. Lodestone이 없거나 설정에서 끄면 false (틱 끝에 직접 넣는다). */
+    private static boolean applyLodestone(Pending hit) {
+        if (!ParryConfig.SPELL_MELEE_LODESTONE.get()) {
+            return false;
+        }
+        if (!lodestoneResolved) {
+            lodestoneMagicDamage = BuiltInRegistries.ATTRIBUTE.getHolder(LODESTONE_MAGIC_DAMAGE).orElse(null);
+            lodestoneResolved = true;
+        }
+        AttributeInstance instance = lodestoneMagicDamage == null ? null : hit.player().getAttribute(lodestoneMagicDamage);
+        if (instance == null) {
+            return false;
+        }
+        clearLodestone();
+        float strength = hit.player().getAttackStrengthScale(0.0F);
+        double amount = strength >= MIN_ATTACK_STRENGTH ? hit.amount() / strength : hit.amount();
+        instance.addOrUpdateTransientModifier(new AttributeModifier(LODESTONE_MODIFIER, amount, AttributeModifier.Operation.ADD_VALUE));
+        lodestoneHit = hit;
+        return true;
+    }
+
+    /** Lodestone(NORMAL)이 마법 피해를 넣은 뒤 더해 둔 값을 뺀다. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDamagePost(LivingDamageEvent.Post event) {
+        Pending hit = lodestoneHit;
+        if (hit != null && event.getEntity() == hit.target() && event.getSource() == hit.source()) {
+            clearLodestone();
+        }
+    }
+
+    private static void clearLodestone() {
+        Pending hit = lodestoneHit;
+        if (hit == null) {
+            return;
+        }
+        lodestoneHit = null;
+        AttributeInstance instance = lodestoneMagicDamage == null ? null : hit.player().getAttribute(lodestoneMagicDamage);
+        if (instance != null) {
+            instance.removeModifier(LODESTONE_MODIFIER);
         }
     }
 
@@ -190,6 +257,8 @@ public final class SpellMelee {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         INCOMING.clear();
+        // 피해가 중간에 취소돼 Post가 오지 않은 경우.
+        clearLodestone();
         if (PENDING.isEmpty()) {
             return;
         }

@@ -129,15 +129,24 @@ public final class ApothicCrits {
         }
         LivingEntity target = event.getEntity();
         Entity attacker = event.getSource().getEntity();
+        playJumpCritEffect(attacker, target);
+        if (attacker instanceof Player player) {
+            float multiplier = rollBaseAmount > 0.0F ? event.getAmount() / rollBaseAmount : 1.0F;
+            CritDisplayCompat.markCrit(player, target, multiplier);
+        }
+    }
+
+    /**
+     * 점프 치명타 효과 (Apothic 치명타, 주문 치명타에서 부름). 바닐라 Player.attack의 치명타 처리와 같다:
+     * 공격자 위치에서 치명타 소리, 대상에 CRITICAL_HIT 애니메이션(별 파티클).
+     */
+    public static void playJumpCritEffect(Entity attacker, LivingEntity target) {
         if (attacker == null || !(target.level() instanceof ServerLevel level)) {
             return;
         }
-        // 바닐라 Player.attack의 치명타 처리와 같다: 공격자 위치에서 치명타 소리, 대상에 CRITICAL_HIT 애니메이션(별 파티클).
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, attacker.getSoundSource(), 1.0F, 1.0F);
         if (attacker instanceof ServerPlayer player) {
             player.crit(target);
-            float multiplier = rollBaseAmount > 0.0F ? event.getAmount() / rollBaseAmount : 1.0F;
-            CritDisplayCompat.markCrit(player, target, multiplier);
         } else {
             level.getChunkSource().broadcastAndSend(target, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.CRITICAL_HIT));
         }
@@ -200,7 +209,7 @@ public final class ApothicCrits {
     /** Apothic Attributes가 이 피해에 자기 치명타를 굴리면 안 되는지. */
     public static boolean skipApothicRoll(DamageSource source) {
         // 마법 근접 추가 피해: 근접 피해(이미 Apothic 치명타가 적용됨)에서 계산한 값이다.
-        if (SpellMelee.isApplying()) {
+        if (SpellMelee.isBonusHit(source)) {
             return true;
         }
         // 주문 피해: GTBCS가 Apothic 수치를 받아 이미 치명타를 굴렸다.

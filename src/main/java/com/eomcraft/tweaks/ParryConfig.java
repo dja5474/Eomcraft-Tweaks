@@ -13,11 +13,12 @@ public final class ParryConfig {
     public static final ModConfigSpec.DoubleValue SPELL_MELEE_RATIO;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_SCHOOLS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_ITEMS;
+    public static final ModConfigSpec.BooleanValue SPELL_MELEE_LODESTONE;
 
     public static final ModConfigSpec.BooleanValue DISABLE_JUMP_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
     public static final ModConfigSpec.BooleanValue APOTHIC_CRIT_EFFECT;
-    public static final ModConfigSpec.BooleanValue SPELL_CRIT_NUMBERS;
+    public static final ModConfigSpec.BooleanValue SPELL_CRIT_EFFECT;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -93,6 +94,11 @@ public final class ParryConfig {
         SPELL_MELEE_ITEMS = b.comment(
                 "Other weapons that qualify when they themselves carry an irons_spellbooks:<school>_spell_power modifier: \"modid:item\", \"modid:*\" or \"#modid:tag\".")
                 .defineListAllowEmpty("weapons", List.of("simplyswords:*"), () -> "", o -> o instanceof String);
+        SPELL_MELEE_LODESTONE = b.comment(
+                "With Lodestone installed, the extra magic damage is dealt as Lodestone Magic Damage: for that hit it is added to the player's lodestone:magic_damage,",
+                "so Lodestone deals it (minecraft:magic) together with any Magic Damage from gear, and Magic Resistance / Magic Proficiency apply.",
+                "Off, or without Lodestone: dealt separately as minecraft:indirect_magic at the end of the tick.")
+                .define("useLodestone", true);
         b.pop();
 
         b.push("crit");
@@ -104,9 +110,10 @@ public final class ParryConfig {
                 "Apothic Attributes crits look like jump crits: the vanilla crit sound and crit star particles instead of Apothic's own crit particle,",
                 "and damage number mods (Shatterpoint, Target Dummy) show them as crits. Disabled jump crits no longer show as crits there either.")
                 .define("apothicCritEffect", true);
-        SPELL_CRIT_NUMBERS = b.comment(
-                "GTBCS Spell Lib spell crits show as crits in damage number mods (Shatterpoint yellow numbers, Target Dummy \"damage (Nx)\").")
-                .define("spellCritNumbers", true);
+        SPELL_CRIT_EFFECT = b.comment(
+                "GTBCS Spell Lib spell crits look like jump crits: the vanilla crit sound and crit star particles,",
+                "and damage number mods (Shatterpoint yellow numbers, Target Dummy \"damage (Nx)\") show them as crits.")
+                .define("spellCritEffect", true);
         SPELL_CRIT_FROM_APOTHIC = b.comment(
                 "GTBCS Spell Lib spell crits follow Apothic Attributes' crits: every player gets",
                 "gtbcs_spell_lib:spell_crit_chance + apothic_attributes:crit_chance and gtbcs_spell_lib:spell_crit_damage + (apothic_attributes:crit_damage - 1).",

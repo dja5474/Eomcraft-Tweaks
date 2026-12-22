@@ -1,6 +1,7 @@
 package com.eomcraft.tweaks.compat;
 
 import com.eomcraft.tweaks.ParryConfig;
+import com.eomcraft.tweaks.server.ApothicCrits;
 import com.mojang.logging.LogUtils;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -27,8 +28,8 @@ import org.slf4j.Logger;
  *   <li>Target Dummy (dummmmmmy): CriticalHitEvent에서 isCriticalHit()이면 ModEvents.onEntityCriticalHit(player, target, 배율)로
  *       "피해 (배율x)" 치명타 숫자를 기록한다 → Apothic 치명타일 때 같은 메서드를 부른다.</li>
  * </ul>
- * GTBCS Spell Lib 주문 치명타도 같은 방식으로 표시한다: 주문 치명타가 터지면 오는 SpellCritEvent.Post에서 대상을 알린다
- * (Iron's Spellbooks가 피해를 넣기 전에 오는 이벤트라 이어지는 actuallyHurt에서 치명타 숫자로 뜬다).
+ * GTBCS Spell Lib 주문 치명타도 같은 방식으로 표시하고 점프 치명타 효과(소리, 별 파티클)를 낸다: 주문 치명타가 터지면 오는
+ * SpellCritEvent.Post에서 대상을 알린다 (Iron's Spellbooks가 피해를 넣기 전에 오는 이벤트라 이어지는 actuallyHurt에서 치명타 숫자로 뜬다).
  * <p>세 모드 모두 이 모드의 컴파일 의존성이 아니어서 공개 static 멤버를 리플렉션으로 쓴다. 모드가 없거나 구조가 바뀌면 경고만 남기고 넘어간다.
  */
 public final class CritDisplayCompat {
@@ -69,7 +70,7 @@ public final class CritDisplayCompat {
         }
     }
 
-    /** GTBCS Spell Lib 주문 치명타 → 치명타 숫자. 모드 생성자에서 한 번 부른다. */
+    /** GTBCS Spell Lib 주문 치명타 → 치명타 숫자, 점프 치명타 효과. 모드 생성자에서 한 번 부른다. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerSpellCrits() {
         if (!ModList.get().isLoaded("gtbcs_spell_lib")) {
@@ -84,7 +85,7 @@ public final class CritDisplayCompat {
             MethodHandle getTarget = lookup.findVirtual(base, "getTarget", MethodType.methodType(LivingEntity.class));
             MethodHandle getCritDamage = lookup.findVirtual(post, "getCritDamage", MethodType.methodType(double.class));
             Consumer<Event> listener = event -> {
-                if (!ParryConfig.SPELL_CRIT_NUMBERS.get()) {
+                if (!ParryConfig.SPELL_CRIT_EFFECT.get()) {
                     return;
                 }
                 try {
@@ -92,6 +93,7 @@ public final class CritDisplayCompat {
                     LivingEntity target = (LivingEntity) getTarget.invoke(event);
                     if (caster instanceof Player player && target != null && !player.level().isClientSide) {
                         markCrit(player, target, (float) (double) getCritDamage.invoke(event));
+                        ApothicCrits.playJumpCritEffect(player, target);
                     }
                 } catch (Throwable t) {
                     LOGGER.warn("Spell crit numbers: reading SpellCritEvent.Post failed", t);
