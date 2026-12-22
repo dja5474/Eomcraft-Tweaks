@@ -4,8 +4,14 @@ import com.eomcraft.tweaks.EomcraftTweaks;
 import com.eomcraft.tweaks.ParryConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -14,6 +20,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -21,6 +28,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Apothic Attributes 치명타를 하나뿐인 치명타로 쓴다.
  * <ul>
  *   <li>점프 치명타(바닐라 낙하 공격 x1.5)를 끈다. 근접 치명타는 Apothic의 확률 굴림(crit_chance / crit_damage)만 남는다.</li>
+ *   <li>점프 치명타 효과(치명타 소리, 대상 주위의 별 파티클)는 Apothic 치명타가 터질 때 나온다 ({@code mixin.ApothCritMixin}).</li>
  *   <li>GTBCS Spell Lib 주문 치명타가 Apothic 치명타를 따라간다: 플레이어마다 매 틱 일시 수정치를 붙여
  *       spell_crit_chance += apothic crit_chance, spell_crit_damage += apothic crit_damage - 1.
  *       두 모드 모두 확률 = 값(GTBCS는 값 - 1), 피해 배율 = 값이라 그대로 더하면 된다.
@@ -70,6 +78,27 @@ public final class ApothicCrits {
     public static void onCriticalHit(CriticalHitEvent event) {
         if (ParryConfig.DISABLE_JUMP_CRIT.get() && event.isVanillaCritical()) {
             event.setCriticalHit(false);
+        }
+    }
+
+    /**
+     * Apothic 치명타가 터졌을 때 (mixin.ApothCritMixin: Apothic이 자기 치명타 파티클을 보내는 순간) 점프 치명타 효과를 낸다.
+     * 바닐라 Player.attack의 치명타 처리와 같다: 공격자 위치에서 치명타 소리, 대상에 CRITICAL_HIT 애니메이션(별 파티클).
+     */
+    public static void playCritEffect(LivingIncomingDamageEvent event) {
+        if (!ParryConfig.APOTHIC_CRIT_EFFECT.get()) {
+            return;
+        }
+        LivingEntity target = event.getEntity();
+        Entity attacker = event.getSource().getEntity();
+        if (attacker == null || !(target.level() instanceof ServerLevel level)) {
+            return;
+        }
+        level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, attacker.getSoundSource(), 1.0F, 1.0F);
+        if (attacker instanceof ServerPlayer player) {
+            player.crit(target);
+        } else {
+            level.getChunkSource().broadcastAndSend(target, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.CRITICAL_HIT));
         }
     }
 

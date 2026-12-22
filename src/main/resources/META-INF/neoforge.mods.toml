@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="eomcraft_tweaks"
-version="1.1.0"
+version="1.1.1"
 displayName="Eomcraft-Tweaks"
 authors="dja547419"
 description='''Gameplay tweaks for EOMCRAFT.'''

@@ -16,6 +16,7 @@ public final class ParryConfig {
 
     public static final ModConfigSpec.BooleanValue DISABLE_JUMP_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
+    public static final ModConfigSpec.BooleanValue APOTHIC_CRIT_EFFECT;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -98,6 +99,10 @@ public final class ParryConfig {
                 "Turns off vanilla jump crits (falling melee hits x1.5, and Apothic Attributes' crit_damage override of them).",
                 "Melee crits then only come from Apothic Attributes' own roll: apothic_attributes:crit_chance / crit_damage.")
                 .define("disableJumpCrit", true);
+        APOTHIC_CRIT_EFFECT = b.comment(
+                "Apothic Attributes crits play the jump crit effect: the vanilla crit sound and crit star particles on the target",
+                "(Apothic's own crit particle still shows too).")
+                .define("apothicCritEffect", true);
         SPELL_CRIT_FROM_APOTHIC = b.comment(
                 "GTBCS Spell Lib spell crits follow Apothic Attributes' crits: every player gets",
                 "gtbcs_spell_lib:spell_crit_chance + apothic_attributes:crit_chance and gtbcs_spell_lib:spell_crit_damage + (apothic_attributes:crit_damage - 1).",
