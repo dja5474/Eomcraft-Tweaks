@@ -25,11 +25,11 @@ public final class ParryConfig {
 
         b.push("spell_melee");
         SPELL_MELEE = b.comment(
-                "Melee hits with a weapon of an Iron's Spellbooks school (Simply Swords uniques, see 'schools') deal extra magic damage (minecraft:indirect_magic, purple in Damage Numbers):",
-                "melee damage x ratio x (spell power bonus + that school's spell power bonus); bonus = irons_spellbooks:spell_power / <school>_spell_power - 100%.",
-                "Example: spell power +300%, fire spell power +50%, a 10 damage brimstone_claymore hit -> 10 melee + 10 x 0.5 x 3.5 = 17.5 magic damage.")
+                "Weapons of an Iron's Spellbooks school (Simply Swords uniques, see 'schools') deal extra magic damage on melee hits:",
+                "weapon attack damage x ratio x spell power; spell power = irons_spellbooks:spell_power x <school>_spell_power (1.0 = 100%, as Iron's spells use).",
+                "Example: spell power 150%, fire spell power 120%, a 10 attack damage brimstone_claymore -> 10 x 0.5 x 1.8 = 9 magic damage per fully charged hit.")
                 .define("enabled", true);
-        SPELL_MELEE_RATIO = b.comment("Share of the melee damage the magic damage is based on (0.5 = half).")
+        SPELL_MELEE_RATIO = b.comment("Share of the weapon's attack damage the magic damage is based on (0.5 = half).")
                 .defineInRange("ratio", 0.5D, 0.0D, 100.0D);
         SPELL_MELEE_SCHOOLS = b.comment(
                 "Weapon schools: \"modid:item=school\" (Iron's school ids: fire, ice, lightning, holy, ender, blood, evocation, nature, eldritch).",
@@ -95,9 +95,9 @@ public final class ParryConfig {
                 "Other weapons that qualify when they themselves carry an irons_spellbooks:<school>_spell_power modifier: \"modid:item\", \"modid:*\" or \"#modid:tag\".")
                 .defineListAllowEmpty("weapons", List.of("simplyswords:*"), () -> "", o -> o instanceof String);
         SPELL_MELEE_LODESTONE = b.comment(
-                "With Lodestone installed, the extra magic damage is dealt as Lodestone Magic Damage: for that hit it is added to the player's lodestone:magic_damage,",
-                "so Lodestone deals it (minecraft:magic) together with any Magic Damage from gear, and Magic Resistance / Magic Proficiency apply.",
-                "Off, or without Lodestone: dealt separately as minecraft:indirect_magic at the end of the tick.")
+                "With Lodestone installed, the magic damage becomes the player's Lodestone Magic Damage attribute (lodestone:magic_damage) while holding the weapon,",
+                "so Lodestone deals it on every melee hit (minecraft:magic, scaled by attack charge) together with Magic Damage from gear; Magic Resistance / Proficiency apply.",
+                "Off, or without Lodestone: dealt separately as minecraft:indirect_magic at the end of the tick, scaled by attack charge.")
                 .define("useLodestone", true);
         b.pop();
 
