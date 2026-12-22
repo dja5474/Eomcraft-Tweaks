@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ApothCritMixin",
-    "LodestoneMagicDamageMixin"
+    "LodestoneMagicDamageMixin",
+    "SimplySwordsBleedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -76,6 +76,8 @@ public final class ApothicCrits {
     /** 지금 굴리는 Apothic 치명타: 굴리기 전 피해와 치명타가 터졌는지 (mixin.ApothCritMixin, 서버 스레드). */
     private static float rollBaseAmount;
     private static boolean rollCritted;
+    /** Simply Swords 출혈 피해를 넣는 중인지 (mixin.SimplySwordsBleedMixin, 서버 스레드). */
+    private static int noCritDepth;
     /** Lodestone이 마법 피해를 넣는 중인지 (mixin.LodestoneMagicDamageMixin, 서버 스레드). 그 안에서 또 근접 타격이 날 수 있어 깊이로 센다. */
     private static int lodestoneMagicDepth;
 
@@ -215,12 +217,26 @@ public final class ApothicCrits {
         if (SpellMelee.isBonusHit(source)) {
             return true;
         }
+        // Simply Swords 출혈 피해.
+        if (noCritDepth > 0 && !ParryConfig.BLEED_CAN_CRIT.get()) {
+            return true;
+        }
         // Lodestone 마법 피해(lodestone:magic_damage): 마법 근접 피해도 이 속성으로 들어간다.
         if (lodestoneMagicDepth > 0 && !ParryConfig.LODESTONE_MAGIC_CRIT.get() && source.is(DamageTypes.MAGIC)) {
             return true;
         }
         // 주문 피해: GTBCS가 Apothic 수치를 받아 이미 치명타를 굴렸다.
         return ParryConfig.SPELL_CRIT_FROM_APOTHIC.get() && spellLibLoaded() && IS_SPELL_SOURCE.get(source.getClass());
+    }
+
+    public static void beginNoCrit() {
+        noCritDepth++;
+    }
+
+    public static void endNoCrit() {
+        if (noCritDepth > 0) {
+            noCritDepth--;
+        }
     }
 
     public static void beginLodestoneMagic() {

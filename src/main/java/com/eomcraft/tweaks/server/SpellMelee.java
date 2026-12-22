@@ -5,7 +5,6 @@ import com.eomcraft.tweaks.ParryConfig;
 import com.eomcraft.tweaks.util.ItemFilter;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,30 +19,33 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * 마법 근접 피해: Iron's Spellbooks 학파가 정해진 무기(Simply Swords 유니크 등)를 들면
- * 무기 공격력 x ratio(기본 0.5) x 주문력만큼 마법 피해를 준다.
- * 주문력 = irons_spellbooks:spell_power x 그 무기 학파의 &lt;school&gt;_spell_power (Iron's 주문 피해와 같은 곱, 기본 1.0 = 100%).
- * 학파가 여럿이면 플레이어의 학파 주문력이 가장 높은 쪽을 쓴다.
- *
+ * 마법 근접 피해: Iron's Spellbooks 학파가 정해진 무기(Simply Swords 유니크 등)로 때리면
+ * 입힌 근접 피해 x ratio(기본 0.5) x 주문력만큼 마법 피해를 더 준다.
  * <ul>
- *   <li>Lodestone이 있으면 (기본): 그 값을 플레이어의 lodestone:magic_damage 속성으로 준다 (무기를 드는 동안, 매 틱 갱신).
- *       Lodestone이 근접 타격마다 그 속성값만큼 마법 피해(minecraft:magic)를 넣으므로 공격 충전량·마법 저항·마법 숙련도가
- *       Lodestone 방식 그대로 적용되고, 장비의 Lodestone 마법 피해와 합쳐진다.</li>
- *   <li>Lodestone이 없거나 끄면: 근접 타격이 실제로 들어갈 때마다 같은 값(충전량 반영)을 서버 틱 끝에
- *       minecraft:indirect_magic 피해로 따로 넣는다. 무적 시간 판정 전에 오는 LivingIncomingDamageEvent가 아니라
- *       LivingDamageEvent.Pre에서 확인하므로 막힌 타격에는 넣지 않는다.</li>
+ *   <li>주문력 = irons_spellbooks:spell_power x 그 무기 학파의 &lt;school&gt;_spell_power (Iron's 주문 피해와 같은 곱, 기본 1.0 = 100%).
+ *       학파가 여럿이면 플레이어의 학파 주문력이 가장 높은 쪽을 쓴다.</li>
+ *   <li>플레이어에게 주문력이나 그 무기 학파의 주문력이 100%보다 높을 때만 들어간다
+ *       (예: brimstone_claymore는 주문력 또는 화염 주문력이 있을 때).</li>
+ *   <li>입힌 근접 피해 = 근접 타격이 실제로 들어간 피해 (LivingDamageEvent.Post: 무적 시간·방어구·흡수 뒤).
+ *       막힌 타격에는 들어가지 않는다.</li>
+ * </ul>
+ * 넣는 방법:
+ * <ul>
+ *   <li>Lodestone이 있으면 (기본): 그 타격 동안만 플레이어의 lodestone:magic_damage에 더한다. Lodestone이 같은
+ *       LivingDamageEvent.Post(NORMAL)에서 그 속성값만큼 마법 피해(minecraft:magic)를 넣으므로 마법 저항·마법 숙련도가 적용되고
+ *       장비의 Lodestone 마법 피해와 합쳐진다. Lodestone은 공격 충전량을 다시 곱하므로 그만큼 나눠 둔다
+ *       (입힌 근접 피해에 이미 충전량이 반영돼 있다).</li>
+ *   <li>Lodestone이 없거나 끄면: 서버 틱 끝에 minecraft:indirect_magic 피해로 무적 시간을 무시하고 넣는다
+ *       (근접 타격의 무적 시간·lastHurt는 되돌린다).</li>
  * </ul>
  * Iron's Spellbooks 속성은 레지스트리 아이디로 찾으므로 그 모드가 없으면 아무 일도 하지 않는다.
  */
@@ -51,16 +53,20 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class SpellMelee {
     private static final String IRONS = "irons_spellbooks";
     private static final String SUFFIX = "_spell_power";
+    /** 주문력이 "있다"고 보는 최소 보너스 (100%와 같은 값의 계산 오차는 무시). */
+    private static final double MIN_BONUS = 1.0E-4D;
 
     private static final ResourceLocation LODESTONE_MAGIC_DAMAGE = ResourceLocation.fromNamespaceAndPath("lodestone", "magic_damage");
     private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(EomcraftTweaks.MOD_ID, "spell_melee");
+    /** Lodestone 공격 충전량이 이보다 낮으면 나누지 않는다 (거의 0으로 나누지 않게). */
+    private static final float MIN_ATTACK_STRENGTH = 0.05F;
 
-    /** (Lodestone 없음) 계산은 끝났지만 아직 무적 시간 판정을 통과하지 않은 공격 (대상 → 공격). */
-    private static final Map<LivingEntity, Pending> INCOMING = new IdentityHashMap<>();
     /** (Lodestone 없음) 서버 틱 끝에 넣을 추가 피해. */
     private static final List<Pending> PENDING = new ArrayList<>();
     /** (Lodestone 없음) 추가 마법 피해를 넣는 중인지 (Apothic 치명타가 다시 굴리지 않게, server.ApothicCrits). */
     private static boolean applying;
+    /** (Lodestone) lodestone:magic_damage에 더해 둔 플레이어. 그 타격의 Post가 끝나면 뺀다. */
+    private static Player lodestonePlayer;
 
     private static Holder<Attribute> lodestoneMagicDamage;
     private static boolean lodestoneResolved;
@@ -142,10 +148,13 @@ public final class SpellMelee {
         return instance == null ? Double.NaN : instance.getValue();
     }
 
-    /** 주문력 = spell_power x 가장 높은 학파 주문력. 학파 무기가 아니면 NaN. */
+    /**
+     * 주문력 배율 = spell_power x 가장 높은 학파 주문력.
+     * 학파 무기가 아니거나, 주문력과 그 학파 주문력이 모두 100% 이하면 0 (마법 피해 없음).
+     */
     private static double spellPower(Player player, ItemStack weapon) {
         if (weapon.isEmpty()) {
-            return Double.NaN;
+            return 0.0D;
         }
         double schoolPower = Double.NaN;
         for (String school : schools(weapon)) {
@@ -155,41 +164,17 @@ public final class SpellMelee {
             }
         }
         if (Double.isNaN(schoolPower)) {
-            return Double.NaN;
-        }
-        double spellPower = power(player, "spell_power");
-        return schoolPower * (Double.isNaN(spellPower) ? 1.0D : spellPower);
-    }
-
-    /**
-     * 무기 공격력 = 툴팁의 공격 피해: 플레이어 기본 공격력 + 무기의 공격 피해 수정치
-     * (다른 장비·효과의 공격력은 넣지 않는다).
-     */
-    private static double weaponDamage(Player player, ItemStack weapon) {
-        double[] add = {player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE), 0.0D, 1.0D};
-        weapon.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
-            if (attribute.is(Attributes.ATTACK_DAMAGE)) {
-                switch (modifier.operation()) {
-                    case ADD_VALUE -> add[0] += modifier.amount();
-                    case ADD_MULTIPLIED_BASE -> add[1] += modifier.amount();
-                    case ADD_MULTIPLIED_TOTAL -> add[2] *= 1.0D + modifier.amount();
-                }
-            }
-        });
-        return add[0] * (1.0D + add[1]) * add[2];
-    }
-
-    /** 무기를 든 플레이어의 마법 근접 피해 (충전량 반영 전). 학파 무기가 아니면 0. */
-    private static double magicDamage(Player player) {
-        ItemStack weapon = player.getMainHandItem();
-        double power = spellPower(player, weapon);
-        if (Double.isNaN(power)) {
             return 0.0D;
         }
-        return Math.max(0.0D, weaponDamage(player, weapon) * ParryConfig.SPELL_MELEE_RATIO.get() * power);
+        double spellPower = power(player, "spell_power");
+        if (Double.isNaN(spellPower)) {
+            spellPower = 1.0D;
+        }
+        if (spellPower <= 1.0D + MIN_BONUS && schoolPower <= 1.0D + MIN_BONUS) {
+            return 0.0D;
+        }
+        return Math.max(0.0D, schoolPower * spellPower);
     }
-
-    // ---- Lodestone: lodestone:magic_damage 속성 ----
 
     private static Holder<Attribute> lodestoneAttribute() {
         if (!lodestoneResolved) {
@@ -199,50 +184,15 @@ public final class SpellMelee {
         return lodestoneMagicDamage;
     }
 
-    private static boolean useLodestone() {
-        return ParryConfig.SPELL_MELEE_LODESTONE.get() && lodestoneAttribute() != null;
-    }
+    // ---- 근접 타격 ----
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (!player.level().isClientSide) {
-            updateLodestone(player);
-        }
-    }
-
-    /** 플레이어의 lodestone:magic_damage 수정치를 지금 든 무기에 맞춘다. */
-    private static void updateLodestone(Player player) {
-        Holder<Attribute> attribute = lodestoneAttribute();
-        AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
-        if (instance == null) {
-            return;
-        }
-        double amount = ParryConfig.SPELL_MELEE.get() && ParryConfig.SPELL_MELEE_LODESTONE.get() ? magicDamage(player) : 0.0D;
-        AttributeModifier current = instance.getModifier(MODIFIER_ID);
-        if (amount <= 0.0D) {
-            if (current != null) {
-                instance.removeModifier(MODIFIER_ID);
-            }
-        } else if (current == null || current.amount() != amount) {
-            instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER_ID, amount, AttributeModifier.Operation.ADD_VALUE));
-        }
-    }
-
-    // ---- Lodestone 없음: 따로 넣는 indirect_magic ----
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    /** Lodestone(NORMAL)이 마법 피해 속성을 읽기 전에 이번 타격의 마법 피해를 정한다. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onDamagePost(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide) {
+        if (target.level().isClientSide || !ParryConfig.SPELL_MELEE.get()) {
             return;
         }
-        // 이전 공격이 무적 시간 등으로 막혀 남은 값은 버린다.
-        INCOMING.remove(target);
-        if (!ParryConfig.SPELL_MELEE.get()) {
-            return;
-        }
-
         DamageSource source = event.getSource();
         if (!source.is(DamageTypes.PLAYER_ATTACK)
                 || !(source.getEntity() instanceof Player player)
@@ -250,34 +200,48 @@ public final class SpellMelee {
                 || target == player) {
             return;
         }
-        if (useLodestone()) {
-            // 무기를 바꾼 바로 그 틱에도 맞는 값으로 Lodestone(LivingDamageEvent.Post)이 읽게 한다.
-            updateLodestone(player);
+        float dealt = event.getNewDamage();
+        double power = spellPower(player, player.getMainHandItem());
+        float amount = (float) (dealt * ParryConfig.SPELL_MELEE_RATIO.get() * power);
+        if (amount <= 0.0F) {
             return;
         }
-        // 충전량: Lodestone과 같이 getAttackStrengthScale (NeoForge는 타격이 끝난 뒤에 초기화한다).
-        float amount = (float) (magicDamage(player) * player.getAttackStrengthScale(0.0F));
-        if (amount > 0.0F) {
-            INCOMING.put(target, new Pending(target, player, source, amount));
+
+        Holder<Attribute> attribute = ParryConfig.SPELL_MELEE_LODESTONE.get() ? lodestoneAttribute() : null;
+        AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
+        if (instance != null) {
+            float strength = player.getAttackStrengthScale(0.0F);
+            double value = strength >= MIN_ATTACK_STRENGTH ? amount / strength : amount;
+            instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER_ID, value, AttributeModifier.Operation.ADD_VALUE));
+            lodestonePlayer = player;
+        } else {
+            PENDING.add(new Pending(target, player, amount));
         }
     }
 
-    @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || INCOMING.isEmpty()) {
+    /** Lodestone이 마법 피해를 넣은 뒤 더해 둔 값을 뺀다. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDamagePostEnd(LivingDamageEvent.Post event) {
+        clearLodestone();
+    }
+
+    private static void clearLodestone() {
+        Player player = lodestonePlayer;
+        if (player == null) {
             return;
         }
-        Pending hit = INCOMING.get(target);
-        if (hit != null && hit.source() == event.getSource()) {
-            INCOMING.remove(target);
-            PENDING.add(hit);
+        lodestonePlayer = null;
+        AttributeInstance instance = lodestoneMagicDamage == null ? null : player.getAttribute(lodestoneMagicDamage);
+        if (instance != null) {
+            instance.removeModifier(MODIFIER_ID);
         }
     }
+
+    // ---- Lodestone 없음: 따로 넣는 indirect_magic ----
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        INCOMING.clear();
+        clearLodestone();
         if (PENDING.isEmpty()) {
             return;
         }
@@ -307,6 +271,6 @@ public final class SpellMelee {
         }
     }
 
-    private record Pending(LivingEntity target, Player player, DamageSource source, float amount) {
+    private record Pending(LivingEntity target, Player player, float amount) {
     }
 }

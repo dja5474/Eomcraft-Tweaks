@@ -19,6 +19,7 @@ public final class ParryConfig {
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
     public static final ModConfigSpec.BooleanValue APOTHIC_CRIT_EFFECT;
     public static final ModConfigSpec.BooleanValue LODESTONE_MAGIC_CRIT;
+    public static final ModConfigSpec.BooleanValue BLEED_CAN_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_EFFECT;
 
     static {
@@ -26,11 +27,12 @@ public final class ParryConfig {
 
         b.push("spell_melee");
         SPELL_MELEE = b.comment(
-                "Weapons of an Iron's Spellbooks school (Simply Swords uniques, see 'schools') deal extra magic damage on melee hits:",
-                "weapon attack damage x ratio x spell power; spell power = irons_spellbooks:spell_power x <school>_spell_power (1.0 = 100%, as Iron's spells use).",
-                "Example: spell power 150%, fire spell power 120%, a 10 attack damage brimstone_claymore -> 10 x 0.5 x 1.8 = 9 magic damage per fully charged hit.")
+                "Melee hits with a weapon of an Iron's Spellbooks school (Simply Swords uniques, see 'schools') deal extra magic damage:",
+                "melee damage dealt x ratio x spell power; spell power = irons_spellbooks:spell_power x <school>_spell_power (1.0 = 100%, as Iron's spells use).",
+                "Only while the player has spell power or that school's spell power above 100% (e.g. brimstone_claymore: spell power or fire spell power).",
+                "Example: spell power 150%, fire spell power 120%, a brimstone_claymore hit dealing 10 -> 10 x 0.5 x 1.8 = 9 magic damage.")
                 .define("enabled", true);
-        SPELL_MELEE_RATIO = b.comment("Share of the weapon's attack damage the magic damage is based on (0.5 = half).")
+        SPELL_MELEE_RATIO = b.comment("Share of the melee damage dealt the magic damage is based on (0.5 = half).")
                 .defineInRange("ratio", 0.5D, 0.0D, 100.0D);
         SPELL_MELEE_SCHOOLS = b.comment(
                 "Weapon schools: \"modid:item=school\" (Iron's school ids: fire, ice, lightning, holy, ender, blood, evocation, nature, eldritch).",
@@ -96,9 +98,9 @@ public final class ParryConfig {
                 "Other weapons that qualify when they themselves carry an irons_spellbooks:<school>_spell_power modifier: \"modid:item\", \"modid:*\" or \"#modid:tag\".")
                 .defineListAllowEmpty("weapons", List.of("simplyswords:*"), () -> "", o -> o instanceof String);
         SPELL_MELEE_LODESTONE = b.comment(
-                "With Lodestone installed, the magic damage becomes the player's Lodestone Magic Damage attribute (lodestone:magic_damage) while holding the weapon,",
-                "so Lodestone deals it on every melee hit (minecraft:magic, scaled by attack charge) together with Magic Damage from gear; Magic Resistance / Proficiency apply.",
-                "Off, or without Lodestone: dealt separately as minecraft:indirect_magic at the end of the tick, scaled by attack charge.")
+                "With Lodestone installed, the magic damage is dealt as Lodestone Magic Damage: for that hit it is added to the player's lodestone:magic_damage,",
+                "so Lodestone deals it (minecraft:magic) together with Magic Damage from gear; Magic Resistance / Proficiency apply.",
+                "Off, or without Lodestone: dealt separately as minecraft:indirect_magic at the end of the tick.")
                 .define("useLodestone", true);
         b.pop();
 
@@ -111,6 +113,8 @@ public final class ParryConfig {
                 "Lodestone Magic Damage (lodestone:magic_damage, including the spell melee damage of Simply Swords uniques) can crit with Apothic Attributes crits.",
                 "Off: those magic hits never crit.")
                 .define("lodestoneMagicCanCrit", false);
+        BLEED_CAN_CRIT = b.comment("Simply Swords Bleed damage can crit with Apothic Attributes crits. Off: bleed ticks never crit.")
+                .define("bleedCanCrit", false);
         APOTHIC_CRIT_EFFECT = b.comment(
                 "Apothic Attributes crits look like jump crits: the vanilla crit sound and crit star particles instead of Apothic's own crit particle,",
                 "and damage number mods (Shatterpoint, Target Dummy) show them as crits. Disabled jump crits no longer show as crits there either.")
