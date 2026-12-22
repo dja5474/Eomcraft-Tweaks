@@ -1,5 +1,6 @@
 package com.eomcraft.tweaks;
 
+import com.eomcraft.tweaks.compat.CritDisplayCompat;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -11,5 +12,6 @@ public class EomcraftTweaks {
 
     public EomcraftTweaks(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, ParryConfig.SPEC);
+        CritDisplayCompat.registerSpellCrits();
     }
 }

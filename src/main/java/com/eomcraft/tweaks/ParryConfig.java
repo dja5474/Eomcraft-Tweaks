@@ -17,6 +17,7 @@ public final class ParryConfig {
     public static final ModConfigSpec.BooleanValue DISABLE_JUMP_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
     public static final ModConfigSpec.BooleanValue APOTHIC_CRIT_EFFECT;
+    public static final ModConfigSpec.BooleanValue SPELL_CRIT_NUMBERS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -103,6 +104,9 @@ public final class ParryConfig {
                 "Apothic Attributes crits look like jump crits: the vanilla crit sound and crit star particles instead of Apothic's own crit particle,",
                 "and damage number mods (Shatterpoint, Target Dummy) show them as crits. Disabled jump crits no longer show as crits there either.")
                 .define("apothicCritEffect", true);
+        SPELL_CRIT_NUMBERS = b.comment(
+                "GTBCS Spell Lib spell crits show as crits in damage number mods (Shatterpoint yellow numbers, Target Dummy \"damage (Nx)\").")
+                .define("spellCritNumbers", true);
         SPELL_CRIT_FROM_APOTHIC = b.comment(
                 "GTBCS Spell Lib spell crits follow Apothic Attributes' crits: every player gets",
                 "gtbcs_spell_lib:spell_crit_chance + apothic_attributes:crit_chance and gtbcs_spell_lib:spell_crit_damage + (apothic_attributes:crit_damage - 1).",
