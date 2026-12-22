@@ -52,10 +52,17 @@ public final class SpellMelee {
     /** 서버 틱 끝에 넣을 추가 피해. */
     private static final List<Pending> PENDING = new ArrayList<>();
 
+    /** 추가 마법 피해를 넣는 중인지 (Apothic 치명타가 다시 굴리지 않게, server.ApothicCrits). */
+    private static boolean applying;
+
     private static List<? extends String> parsedFrom;
     private static Map<ResourceLocation, List<String>> schoolMap = Map.of();
 
     private SpellMelee() {
+    }
+
+    public static boolean isApplying() {
+        return applying;
     }
 
     private static Map<ResourceLocation, List<String>> schoolMap() {
@@ -199,7 +206,12 @@ public final class SpellMelee {
             int invulnerableTime = target.invulnerableTime;
             float lastHurt = target.lastHurt;
             target.invulnerableTime = 0;
-            target.hurt(magic, hit.amount());
+            applying = true;
+            try {
+                target.hurt(magic, hit.amount());
+            } finally {
+                applying = false;
+            }
             if (target.isAlive()) {
                 target.invulnerableTime = invulnerableTime;
                 target.lastHurt = lastHurt;

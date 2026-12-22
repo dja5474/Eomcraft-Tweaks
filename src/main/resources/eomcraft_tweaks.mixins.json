@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.eomcraft.tweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ApothCritMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

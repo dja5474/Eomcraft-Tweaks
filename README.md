@@ -13,6 +13,14 @@ EOMCRAFT 모드팩용 게임플레이 조정 모드의 Minecraft 1.21.1 / NeoFor
   - 설정: `config/eomcraft_tweaks-common.toml`의 `[spell_melee]` (1.20.1 판과 같은 이름이라 그대로 옮길 수 있다).
   - Iron's Spellbooks / Simply Swords는 선택 의존성이다. 없으면 아무 일도 하지 않는다.
 
+- **치명타 통합 (Apothic Attributes)**: 치명타는 Apothic Attributes 치명타 하나로 통일한다.
+  - 점프 치명타(바닐라 낙하 공격 x1.5)는 꺼진다. 근접 치명타는 `apothic_attributes:crit_chance` / `crit_damage` 확률 굴림만 남는다.
+  - GTBCS Spell Lib 주문 치명타가 Apothic 치명타를 따라간다:
+    `spell_crit_chance += crit_chance`, `spell_crit_damage += crit_damage - 1`.
+    기본값은 근접과 같은 5% / x1.5이고, 장비의 주문 치명타 수치는 그 위에 더해진다. GTBCS 속성 값 자체가 오르므로 스탯 화면에도 보인다.
+  - 주문과 마법 근접 추가 피해에는 Apothic이 치명타를 다시 굴리지 않는다 (치명타 두 번 방지).
+  - 설정: `[crit]`의 `disableJumpCrit`, `spellCritFromApothic`.
+
 ## 빌드
 
 Java 21이 필요하다.

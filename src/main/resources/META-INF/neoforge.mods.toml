@@ -4,13 +4,16 @@ license="MIT"
 
 [[mods]]
 modId="eomcraft_tweaks"
-version="1.0.0"
+version="1.1.0"
 displayName="Eomcraft-Tweaks"
 authors="dja547419"
 description='''Gameplay tweaks for EOMCRAFT.'''
 
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config="eomcraft_tweaks.mixins.json"
 
 # NeoForge
 [[dependencies.eomcraft_tweaks]]
@@ -39,6 +42,22 @@ file="META-INF/accesstransformer.cfg"
 # 마법 근접 피해의 주문력 (Iron's Spellbooks)
 [[dependencies.eomcraft_tweaks]]
     modId="irons_spellbooks"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+# 치명타 통합: 점프 치명타 대신 Apothic 치명타, 주문 치명타 연동 (Apothic Attributes)
+[[dependencies.eomcraft_tweaks]]
+    modId="apothic_attributes"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+# 주문 치명타가 Apothic 치명타를 따라감 (Gametech 마법 라이브러리)
+[[dependencies.eomcraft_tweaks]]
+    modId="gtbcs_spell_lib"
     type="optional"
     versionRange="*"
     ordering="AFTER"

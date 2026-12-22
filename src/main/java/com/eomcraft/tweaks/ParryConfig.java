@@ -14,6 +14,9 @@ public final class ParryConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_SCHOOLS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SPELL_MELEE_ITEMS;
 
+    public static final ModConfigSpec.BooleanValue DISABLE_JUMP_CRIT;
+    public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -88,6 +91,19 @@ public final class ParryConfig {
         SPELL_MELEE_ITEMS = b.comment(
                 "Other weapons that qualify when they themselves carry an irons_spellbooks:<school>_spell_power modifier: \"modid:item\", \"modid:*\" or \"#modid:tag\".")
                 .defineListAllowEmpty("weapons", List.of("simplyswords:*"), () -> "", o -> o instanceof String);
+        b.pop();
+
+        b.push("crit");
+        DISABLE_JUMP_CRIT = b.comment(
+                "Turns off vanilla jump crits (falling melee hits x1.5, and Apothic Attributes' crit_damage override of them).",
+                "Melee crits then only come from Apothic Attributes' own roll: apothic_attributes:crit_chance / crit_damage.")
+                .define("disableJumpCrit", true);
+        SPELL_CRIT_FROM_APOTHIC = b.comment(
+                "GTBCS Spell Lib spell crits follow Apothic Attributes' crits: every player gets",
+                "gtbcs_spell_lib:spell_crit_chance + apothic_attributes:crit_chance and gtbcs_spell_lib:spell_crit_damage + (apothic_attributes:crit_damage - 1).",
+                "Defaults: 5% chance, x1.5 damage, same as melee; gear with spell crit still adds on top. Apothic's own crit roll then skips Iron's Spellbooks spells,",
+                "so a spell never crits twice.")
+                .define("spellCritFromApothic", true);
         b.pop();
 
         SPEC = b.build();
