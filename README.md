@@ -15,7 +15,9 @@ EOMCRAFT 모드팩용 게임플레이 조정 모드의 Minecraft 1.21.1 / NeoFor
 
 - **치명타 통합 (Apothic Attributes)**: 치명타는 Apothic Attributes 치명타 하나로 통일한다.
   - 점프 치명타(바닐라 낙하 공격 x1.5)는 꺼진다. 근접 치명타는 `apothic_attributes:crit_chance` / `crit_damage` 확률 굴림만 남는다.
-  - 대신 Apothic 치명타가 터지면 점프 치명타 효과(치명타 소리, 대상 주위 별 파티클)가 나온다.
+  - Apothic 치명타 효과는 점프 치명타 효과로 바뀐다: Apothic 자체 치명타 파티클 대신 바닐라 치명타 소리와 별 파티클이 나오고,
+    피해 숫자 모드(Shatterpoint 노란 숫자, Target Dummy `피해 (배율x)`)에 치명타로 표시된다.
+    꺼진 점프 공격은 그 모드들에서도 치명타로 표시되지 않는다.
   - GTBCS Spell Lib 주문 치명타가 Apothic 치명타를 따라간다:
     `spell_crit_chance += crit_chance`, `spell_crit_damage += crit_damage - 1`.
     기본값은 근접과 같은 5% / x1.5이고, 장비의 주문 치명타 수치는 그 위에 더해진다. GTBCS 속성 값 자체가 오르므로 스탯 화면에도 보인다.

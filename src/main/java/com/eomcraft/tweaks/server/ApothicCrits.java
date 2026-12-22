@@ -2,6 +2,7 @@ package com.eomcraft.tweaks.server;
 
 import com.eomcraft.tweaks.EomcraftTweaks;
 import com.eomcraft.tweaks.ParryConfig;
+import com.eomcraft.tweaks.compat.CritDisplayCompat;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -23,12 +24,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Apothic Attributes 치명타를 하나뿐인 치명타로 쓴다.
  * <ul>
  *   <li>점프 치명타(바닐라 낙하 공격 x1.5)를 끈다. 근접 치명타는 Apothic의 확률 굴림(crit_chance / crit_damage)만 남는다.</li>
- *   <li>점프 치명타 효과(치명타 소리, 대상 주위의 별 파티클)는 Apothic 치명타가 터질 때 나온다 ({@code mixin.ApothCritMixin}).</li>
+ *   <li>Apothic 치명타 효과를 점프 치명타 효과로 바꾼다 ({@code mixin.ApothCritMixin}): Apothic 자체 치명타 파티클 대신
+ *       바닐라 치명타 소리와 별 파티클, 피해 숫자 모드(Shatterpoint, Target Dummy)의 치명타 숫자 ({@link CritDisplayCompat}).
+ *       꺼진 점프 공격은 그 모드들에서도 치명타로 보이지 않는다.</li>
  *   <li>GTBCS Spell Lib 주문 치명타가 Apothic 치명타를 따라간다: 플레이어마다 매 틱 일시 수정치를 붙여
  *       spell_crit_chance += apothic crit_chance, spell_crit_damage += apothic crit_damage - 1.
  *       두 모드 모두 확률 = 값(GTBCS는 값 - 1), 피해 배율 = 값이라 그대로 더하면 된다.
@@ -68,24 +72,58 @@ public final class ApothicCrits {
     private static Holder<Attribute> spellDamage;
     private static boolean resolved;
 
+    /** 지금 굴리는 Apothic 치명타: 굴리기 전 피해와 치명타가 터졌는지 (mixin.ApothCritMixin, 서버 스레드). */
+    private static float rollBaseAmount;
+    private static boolean rollCritted;
+
     private ApothicCrits() {
     }
 
     // ---- 점프 치명타 ----
 
-    /** Apothic(HIGH)이 배율을 바꾼 뒤에 끈다. 클라이언트 예측과 맞도록 양쪽에서 돈다. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    /**
+     * 가장 먼저 끈다: Target Dummy(NORMAL)는 isCriticalHit()을 보고 치명타 숫자를 기록하므로 그보다 앞서야 한다.
+     * 클라이언트 예측과 맞도록 양쪽에서 돈다. 이후 다른 모드가 직접 켜는 치명타는 그대로 둔다.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onCriticalHit(CriticalHitEvent event) {
         if (ParryConfig.DISABLE_JUMP_CRIT.get() && event.isVanillaCritical()) {
             event.setCriticalHit(false);
         }
     }
 
+    /** Shatterpoint(NORMAL)는 isVanillaCritical()만 보고 대상을 치명타 목록에 넣으므로, 꺼진 점프 치명타면 그 뒤에 뺀다. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCriticalHitLate(CriticalHitEvent event) {
+        if (ParryConfig.DISABLE_JUMP_CRIT.get() && event.isVanillaCritical() && !event.isCriticalHit()
+                && !event.getEntity().level().isClientSide) {
+            CritDisplayCompat.forgetJumpCrit(event.getTarget());
+        }
+    }
+
+    // ---- Apothic 치명타 효과 → 점프 치명타 효과 (mixin.ApothCritMixin) ----
+
+    /** Apothic이 치명타를 굴리기 직전. */
+    public static void beginApothicRoll(LivingIncomingDamageEvent event) {
+        rollBaseAmount = event.getAmount();
+        rollCritted = false;
+    }
+
     /**
-     * Apothic 치명타가 터졌을 때 (mixin.ApothCritMixin: Apothic이 자기 치명타 파티클을 보내는 순간) 점프 치명타 효과를 낸다.
-     * 바닐라 Player.attack의 치명타 처리와 같다: 공격자 위치에서 치명타 소리, 대상에 CRITICAL_HIT 애니메이션(별 파티클).
+     * Apothic 치명타가 터져 Apothic이 자기 치명타 파티클을 보내려는 순간.
+     * @return Apothic 자체 파티클을 그대로 보낼지 (점프 치명타 효과로 바꾸면 보내지 않는다)
      */
-    public static void playCritEffect(LivingIncomingDamageEvent event) {
+    public static boolean onApothicCrit() {
+        rollCritted = true;
+        return !ParryConfig.APOTHIC_CRIT_EFFECT.get();
+    }
+
+    /** Apothic이 굴림을 마치고 피해를 정한 뒤. 치명타였으면 점프 치명타 효과를 낸다. */
+    public static void endApothicRoll(LivingIncomingDamageEvent event) {
+        if (!rollCritted) {
+            return;
+        }
+        rollCritted = false;
         if (!ParryConfig.APOTHIC_CRIT_EFFECT.get()) {
             return;
         }
@@ -94,12 +132,20 @@ public final class ApothicCrits {
         if (attacker == null || !(target.level() instanceof ServerLevel level)) {
             return;
         }
+        // 바닐라 Player.attack의 치명타 처리와 같다: 공격자 위치에서 치명타 소리, 대상에 CRITICAL_HIT 애니메이션(별 파티클).
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, attacker.getSoundSource(), 1.0F, 1.0F);
         if (attacker instanceof ServerPlayer player) {
             player.crit(target);
+            float multiplier = rollBaseAmount > 0.0F ? event.getAmount() / rollBaseAmount : 1.0F;
+            CritDisplayCompat.markCrit(player, target, multiplier);
         } else {
             level.getChunkSource().broadcastAndSend(target, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.CRITICAL_HIT));
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        CritDisplayCompat.endTick();
     }
 
     // ---- 주문 치명타 ← Apothic 치명타 ----
