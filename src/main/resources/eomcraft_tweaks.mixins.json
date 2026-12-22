@@ -4,7 +4,8 @@
   "package": "com.eomcraft.tweaks.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ApothCritMixin"
+    "ApothCritMixin",
+    "LodestoneMagicDamageMixin"
   ],
   "injectors": {
     "defaultRequire": 1

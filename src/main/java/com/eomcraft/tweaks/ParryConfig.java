@@ -18,6 +18,7 @@ public final class ParryConfig {
     public static final ModConfigSpec.BooleanValue DISABLE_JUMP_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_FROM_APOTHIC;
     public static final ModConfigSpec.BooleanValue APOTHIC_CRIT_EFFECT;
+    public static final ModConfigSpec.BooleanValue LODESTONE_MAGIC_CRIT;
     public static final ModConfigSpec.BooleanValue SPELL_CRIT_EFFECT;
 
     static {
@@ -106,6 +107,10 @@ public final class ParryConfig {
                 "Turns off vanilla jump crits (falling melee hits x1.5, and Apothic Attributes' crit_damage override of them).",
                 "Melee crits then only come from Apothic Attributes' own roll: apothic_attributes:crit_chance / crit_damage.")
                 .define("disableJumpCrit", true);
+        LODESTONE_MAGIC_CRIT = b.comment(
+                "Lodestone Magic Damage (lodestone:magic_damage, including the spell melee damage of Simply Swords uniques) can crit with Apothic Attributes crits.",
+                "Off: those magic hits never crit.")
+                .define("lodestoneMagicCanCrit", false);
         APOTHIC_CRIT_EFFECT = b.comment(
                 "Apothic Attributes crits look like jump crits: the vanilla crit sound and crit star particles instead of Apothic's own crit particle,",
                 "and damage number mods (Shatterpoint, Target Dummy) show them as crits. Disabled jump crits no longer show as crits there either.")

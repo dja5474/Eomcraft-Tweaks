@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -75,6 +76,8 @@ public final class ApothicCrits {
     /** 지금 굴리는 Apothic 치명타: 굴리기 전 피해와 치명타가 터졌는지 (mixin.ApothCritMixin, 서버 스레드). */
     private static float rollBaseAmount;
     private static boolean rollCritted;
+    /** Lodestone이 마법 피해를 넣는 중인지 (mixin.LodestoneMagicDamageMixin, 서버 스레드). 그 안에서 또 근접 타격이 날 수 있어 깊이로 센다. */
+    private static int lodestoneMagicDepth;
 
     private ApothicCrits() {
     }
@@ -212,8 +215,22 @@ public final class ApothicCrits {
         if (SpellMelee.isBonusHit(source)) {
             return true;
         }
+        // Lodestone 마법 피해(lodestone:magic_damage): 마법 근접 피해도 이 속성으로 들어간다.
+        if (lodestoneMagicDepth > 0 && !ParryConfig.LODESTONE_MAGIC_CRIT.get() && source.is(DamageTypes.MAGIC)) {
+            return true;
+        }
         // 주문 피해: GTBCS가 Apothic 수치를 받아 이미 치명타를 굴렸다.
         return ParryConfig.SPELL_CRIT_FROM_APOTHIC.get() && spellLibLoaded() && IS_SPELL_SOURCE.get(source.getClass());
+    }
+
+    public static void beginLodestoneMagic() {
+        lodestoneMagicDepth++;
+    }
+
+    public static void endLodestoneMagic() {
+        if (lodestoneMagicDepth > 0) {
+            lodestoneMagicDepth--;
+        }
     }
 
     private static boolean spellLibLoaded() {
